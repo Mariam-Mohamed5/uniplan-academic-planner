@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>UniPlan.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only for DI/Options abstractions that ship with the shared framework; no third-party packages. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\UniPlan.Domain\UniPlan.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="UniPlan.Application.Tests" />
+  </ItemGroup>
+
+</Project>

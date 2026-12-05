@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UniPlan</title>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0a7268">
+<link rel="preload" as="image" href="assets/logo-light.png">
+<script>try{var _p=JSON.parse(localStorage.getItem('cr3_pref')||'null')||{},_d=document.documentElement,_l=_p.lang||((navigator.language||'').slice(0,2)==='ar'?'ar':'en');if(_p.theme&&_p.theme!=='system')_d.setAttribute('data-theme',_p.theme);_d.lang=_l;_d.dir=_l==='ar'?'rtl':'ltr'}catch(e){}</script>
+<!-- Backend address. Leave empty to use http://localhost:5080/api/v1 locally or <same origin>/api/v1 when hosted behind the same domain. -->
+<meta name="uniplan-api-base" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Fonts load without blocking the first paint, so the loading screen appears immediately. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap"></noscript>
+<style>
+:root{--bg:#f1f6f4;--card:#fff;--ink:#0c2420;--mut:#4b6460;--line:#d8e5e1;--acc:#0a7268;--onacc:#fff;--accT:#dff4f0;--bad:#b42318;--badT:#fde7e4;--warn:#8a4b00;--warnT:#fff0d2;--hov:#f6faf9;--hd:rgba(255,255,255,.9);--sh:0 1px 2px rgba(12,36,32,.05),0 6px 20px rgba(12,36,32,.05);--g1:#0b7a70;--g2:#3fae7a;--hf:"Bricolage Grotesque","Cairo",system-ui,sans-serif;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08130f;--card:#0f201b;--ink:#e6f4f0;--mut:#9dbcb4;--line:#223b34;--acc:#4fd8b8;--onacc:#03221b;--accT:#12342d;--bad:#ff9a8c;--badT:#4a1f1b;--warn:#f5b45a;--warnT:#40300f;--hov:#142a24;--hd:rgba(8,19,15,.88);--sh:0 1px 2px #0006,0 8px 24px #0004;--g1:#4fd8b8;--g2:#8be39a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#08130f;--card:#0f201b;--ink:#e6f4f0;--mut:#9dbcb4;--line:#223b34;--acc:#4fd8b8;--onacc:#03221b;--accT:#12342d;--bad:#ff9a8c;--badT:#4a1f1b;--warn:#f5b45a;--warnT:#40300f;--hov:#142a24;--hd:rgba(8,19,15,.88);--sh:0 1px 2px #0006,0 8px 24px #0004;--g1:#4fd8b8;--g2:#8be39a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Figtree","Cairo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[dir=rtl] body{font-family:"Cairo","Figtree",system-ui,sans-serif}
+h1,h2,h3,.brand,.tile .v,.brandp b{font-family:var(--hf)}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] .brand,[dir=rtl] .tile .v,[dir=rtl] .brandp b{font-family:"Cairo",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:7;display:flex;align-items:center;gap:14px;padding:10px 24px;background:var(--hd);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;margin-inline-end:auto}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#064e47,#0b7a70);display:grid;place-items:center;color:#fff;box-shadow:0 2px 8px rgba(11,122,112,.35)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:var(--mut);text-decoration:none;padding:7px 13px;border-radius:8px;font-weight:500;font-size:14px;transition:background .15s,color .15s}
+nav a:hover{color:var(--ink);background:var(--hov)}nav a.on{background:var(--accT);color:var(--acc);font-weight:600}
+.acct{position:relative}
+.av{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding-block:4px;padding-inline:4px 12px;cursor:pointer;color:var(--ink);font:inherit;transition:border-color .15s}
+.av:hover{border-color:var(--acc)}
+.ci{min-width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:700;font-size:13px}
+.pop{position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:264px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(12,36,32,.16);padding:14px;z-index:9}
+.pop[hidden]{display:none}
+.who{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:4px}.who span{color:var(--mut);font-size:13px}
+.lb{font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 6px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:6px 4px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0003}
+.lo{width:100%;margin-top:14px;border:1px solid var(--line);background:none;color:var(--bad);font:inherit;font-weight:600;padding:8px;border-radius:9px;cursor:pointer;transition:background .15s}
+.lo:hover{background:var(--badT)}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 72px}
+#app>*{animation:up .3s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:28px;font-weight:700;line-height:1.25;letter-spacing:-.02em;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 24px}
+h3{font-weight:700;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--sh)}
+.btn{font:inherit;font-weight:600;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);padding:9px 18px;border-radius:10px;cursor:pointer;transition:filter .15s,transform .1s,background .15s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(1px)}.btn:disabled{background:var(--line);border-color:var(--line);color:var(--mut);cursor:not-allowed;filter:none}
+.btn.o{background:none;color:var(--acc)}.btn.o:hover{background:var(--accT);filter:none}.btn.d{background:none;color:var(--bad);border-color:var(--bad)}.btn.d:hover{background:var(--badT);filter:none}.btn.lg{padding:13px 26px;font-size:16px;border-radius:12px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.seg button:focus-visible,.av:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 13px;width:100%;transition:border-color .15s,box-shadow .15s}
+::placeholder{color:var(--mut);opacity:.8}
+input:hover,select:hover{border-color:var(--mut)}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accT);outline:0}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+.bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}.bar input{flex:1;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.c{display:flex;flex-direction:column;gap:6px;border-inline-start:4px solid var(--line);transition:transform .18s,box-shadow .18s}
+.c:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(12,36,32,.1)}
+.st-open{border-inline-start-color:var(--acc)}.st-reg{border-inline-start-color:var(--warn)}.st-locked{border-inline-start-style:dashed;background:var(--hov)}
+.c h3{margin:0;font-size:16px;line-height:1.35}.code{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.02em}
+.meta{color:var(--mut);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:12px}
+.tag{display:inline-block;font-size:12px;font-weight:600;line-height:1.5;padding:2px 9px;border-radius:6px;background:var(--accT);color:var(--acc)}
+.tag.full{background:var(--badT);color:var(--bad)}.tag.low{background:var(--warnT);color:var(--warn)}
+.meter{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));border-radius:9px;transition:width .4s}
+.tiles{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin-bottom:20px}
+.tile .k{color:var(--mut);font-size:13px;font-weight:500}.tile .v{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.25}.tile small{font-size:14px;color:var(--mut);font-weight:400}
+@media(max-width:620px){.tiles{grid-template-columns:1fr 1fr}.tile.wide{grid-column:1/-1}}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{transition:background .12s}tbody tr:hover td{background:var(--hov)}
+tr:last-child td{border-bottom:0}th{color:var(--mut);font-weight:600;font-size:13px;background:var(--hov)}
+.wrap{overflow-x:auto}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:5vh 0 4vh}
+@media(max-width:800px){.hero{grid-template-columns:1fr}}
+.pill{display:inline-block;background:var(--accT);color:var(--acc);font-weight:600;font-size:13px;padding:5px 13px;border-radius:99px;margin-bottom:18px}
+.hero h1{font-size:clamp(32px,5.2vw,52px);font-weight:800;line-height:1.1;letter-spacing:-.03em}
+.lead{font-size:17px;color:var(--mut);max-width:520px;margin:18px 0 26px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:0}
+.hv{border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(11,122,112,.14);background:var(--card) radial-gradient(var(--line) 1px,transparent 1px) 0 0/16px 16px}
+.hv svg{width:100%;height:auto;display:block}
+.n{stroke-width:1.5}.n.d{fill:var(--acc);stroke:var(--acc)}.n.o{fill:var(--accT);stroke:var(--acc)}.n.l{fill:var(--card);stroke:var(--mut);stroke-dasharray:3 3}
+.bb{fill:var(--mut);opacity:.5}.bb.d{fill:#fff;opacity:.85}
+.lk{fill:none;stroke:var(--mut);opacity:.4;stroke-width:1.5}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:22px}
+.feat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--sh)}.feat b{display:block;font-family:var(--hf);margin-bottom:2px}
+[dir=rtl] .feat b{font-family:"Cairo",system-ui,sans-serif}
+.authwrap{display:grid;grid-template-columns:1fr 1fr;max-width:880px;margin:4vh auto;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(12,36,32,.14);border:1px solid var(--line);background:var(--card)}
+.authwrap.one{grid-template-columns:1fr;max-width:420px}
+@media(max-width:700px){.authwrap{grid-template-columns:1fr}.brandp{display:none}}
+.brandp{background:linear-gradient(160deg,#053f39 0%,#0b7a70 100%);color:#fff;padding:40px 32px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.brandp b{font-size:26px;line-height:1.25;letter-spacing:-.02em}.brandp ul{padding-inline-start:18px;margin:0}.brandp li{margin:8px 0}
+.auth{border:0;border-radius:0;box-shadow:none;padding:36px 32px;max-width:none;margin:0}
+.demo{font-size:14px;color:var(--mut);margin-top:14px}
+.demo button{background:none;border:0;color:var(--acc);cursor:pointer;font:inherit;font-weight:600;padding:0;text-decoration:underline}
+.sch{display:grid;grid-template-columns:70px repeat(5,minmax(120px,1fr));min-width:700px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:var(--sh)}
+.sch>div{border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);padding:6px;min-height:58px;font-size:12px}
+.sch .h{background:var(--hov);color:var(--mut);font-weight:700;min-height:0}
+.blk{background:hsl(var(--h,170) 60% 50%/.16);border-inline-start:3px solid hsl(var(--h,170) 60% 36%);border-radius:7px;padding:4px 7px;margin-bottom:3px}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:12px;display:none;z-index:20;max-width:90%;box-shadow:0 10px 30px rgba(12,36,32,.25);font-weight:500}
+.modal{position:fixed;inset:0;background:rgba(4,16,13,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:12}
+.modal .card{width:100%;max-width:460px;max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.map{position:relative;display:grid;grid-template-columns:repeat(8,150px);gap:46px;padding:16px;width:max-content}
+.mc{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+.yr{font-weight:700;font-size:13px;color:var(--mut)}
+.nd{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;padding-inline-end:30px;position:relative;font-size:12px;line-height:1.35;transition:opacity .15s}
+.nd b{display:block;color:var(--acc)}
+.nd em{position:absolute;top:6px;inset-inline-end:9px;font-style:normal;font-weight:700;font-size:15px;color:var(--mut)}
+.s-done{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.s-done b,.s-done em{color:var(--onacc)}
+.s-reg{background:var(--warnT);border-color:var(--warn)}
+.s-open{border-color:var(--acc);box-shadow:0 0 0 3px var(--accT)}
+.s-locked{border-style:dashed;background:var(--hov);color:var(--mut)}.s-locked b{color:var(--mut)}
+.nd.dim{opacity:.25}
+#ln{position:absolute;inset:0;pointer-events:none;z-index:0}
+#ln path{fill:none;stroke:var(--line);stroke-width:1.5}
+#ln path.on{stroke:var(--acc);stroke-width:2.5}#ln path.dim{opacity:.1}
+.lg:not(.btn){display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:var(--mut)}
+.sw.s-locked,.sw.s-off{border-color:var(--mut)}.sw.s-open{border-color:var(--acc)}.sw.s-reg{border-color:var(--warn)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line);vertical-align:-2px;margin-inline-end:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:5px 12px;margin:0;font-weight:400;font-size:13px;cursor:pointer;background:var(--card);transition:border-color .15s}
+.chip:hover{border-color:var(--acc)}
+.chip.on{background:var(--accT);border-color:var(--acc)}.chip input{width:auto;padding:0;box-shadow:none}
+.yh{font-weight:700;margin:14px 0 8px}
+.tiles4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tb{border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;font-size:13px;font-weight:600;padding:6px 14px;border-radius:99px;cursor:pointer;transition:border-color .15s,color .15s}
+.tb:hover{border-color:var(--acc);color:var(--acc)}
+.tb.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.t-done{background:var(--acc);color:var(--onacc)}.t-reg{background:var(--warnT);color:var(--warn)}.t-open{background:var(--accT);color:var(--acc)}.t-locked,.t-off{background:var(--hov);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+.s-off{border-style:dotted;background:transparent;color:var(--mut)}.s-off b{color:var(--mut)}
+.c .meta+.meta{margin-top:-2px}
+.sch>.blk{margin:3px;min-height:0;border:0;border-inline-start:3px solid hsl(var(--h,170) 60% 36%);padding:5px 7px;z-index:1;line-height:1.35}
+.sch>.blk>span{display:block}
+.secs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.sec{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin:0;font-weight:400;font-size:12.5px;line-height:1.45}
+.sec input{width:auto;margin-top:3px;padding:0;box-shadow:none;flex:none}.sec>span>span{display:block}label.sec{cursor:pointer}
+.sec.off{background:var(--hov);color:var(--mut);cursor:default}
+.modal .card.wide{max-width:640px}
+.kv th{width:42%}
+.secbox{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:12px}
+td>span:not(.tag){display:block}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.warnc{margin-bottom:14px;border-color:var(--warn)}
+/* ---- UX polish: motion, loading and feedback (uses the existing color variables only) ---- */
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.grid>.card,.tiles4>.card,.feat>div,.secs>.sec{animation:up .38s cubic-bezier(.2,.7,.2,1) both}
+.grid>.card:nth-child(2),.tiles4>.card:nth-child(2),.feat>div:nth-child(2){animation-delay:.04s}
+.grid>.card:nth-child(3),.tiles4>.card:nth-child(3),.feat>div:nth-child(3){animation-delay:.08s}
+.grid>.card:nth-child(4),.tiles4>.card:nth-child(4){animation-delay:.12s}
+.grid>.card:nth-child(5),.tiles4>.card:nth-child(5){animation-delay:.16s}
+.grid>.card:nth-child(6),.tiles4>.card:nth-child(6){animation-delay:.2s}
+.grid>.card:nth-child(n+7){animation-delay:.24s}
+.card.wrap tbody tr,.card.wrap table tr{animation:fade .3s ease both}
+.meter i{animation:grow .8s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center}
+[dir=rtl] .meter i{transform-origin:right center}
+.modal{animation:fade .18s ease both}
+.modal .card{animation:pop .24s cubic-bezier(.2,.8,.2,1) both}
+.tile .v{font-variant-numeric:tabular-nums}
+#toast.show{animation:toastin .26s cubic-bezier(.2,.8,.2,1) both;cursor:pointer}
+#toast .ti{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;margin-inline-end:10px;font-size:12px;font-weight:700;vertical-align:-4px}
+#toast.ok .ti{background:var(--acc);color:var(--onacc)}
+#toast.err .ti{background:var(--bad);color:var(--bg)}
+.btn.is-loading{position:relative;color:transparent!important;pointer-events:none}
+.btn.is-loading::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;border:2px solid var(--mut);border-top-color:transparent;animation:spin .7s linear infinite}
+.skel{background:linear-gradient(90deg,var(--line) 25%,var(--hov) 50%,var(--line) 75%);background-size:200% 100%;animation:shimmer 1.3s linear infinite;border-radius:12px}
+.sk-h{height:30px;width:38%;margin-bottom:10px}.sk-s{height:14px;width:58%;margin-bottom:26px}.sk-c{height:128px}.sk-r{height:18px;margin:10px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ferr{color:var(--bad);font-size:13px;font-weight:500;margin-top:6px;animation:fade .2s ease both}
+input[aria-invalid=true]{border-color:var(--bad);animation:shake .32s ease}
+input[aria-invalid=true]:focus{box-shadow:0 0 0 3px var(--badT)}
+.pwbox{position:relative;display:block}.pwbox input{padding-inline-end:46px}
+.eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);cursor:pointer;padding:6px;border-radius:8px;display:grid;place-items:center;transition:color .15s,background .15s}
+.eye:hover{color:var(--acc);background:var(--hov)}
+#otp{font-size:24px;font-weight:700;letter-spacing:.55em;text-align:center;padding-inline-start:calc(13px + .55em)}
+.btn:not(:disabled):hover{transform:translateY(-1px)}.btn:not(:disabled):active{transform:translateY(1px)}
+/* ---- Brand: logo mark + wordmark (light/dark versions) ---- */
+.brand .mk{height:38px;width:38px;object-fit:contain;flex:none}
+.mk-d{display:none!important}
+:root[data-theme=dark] .mk-l{display:none!important}:root[data-theme=dark] .mk-d{display:block!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mk-l{display:none!important}:root:not([data-theme=light]) .mk-d{display:block!important}}
+.wm{font-family:var(--hf);font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--ink);direction:ltr}.wm b{color:var(--acc);font-weight:800}
+/* ---- Navigation drawer (mobile) ---- */
+.dh,.df,.ni,.navov,.dl .cap{display:none}
+.dl{display:contents}
+@keyframes slidein{from{opacity:0;transform:translateX(var(--dx,18px))}to{opacity:1;transform:none}}
+[dir=rtl]{--dx:-18px}
+@media(max-width:960px){
+ header nav{display:flex;position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(332px,86vw);max-height:none;flex-direction:column;flex-wrap:nowrap;gap:0;padding:0;background:var(--card);border:0;border-inline-start:1px solid var(--line);box-shadow:0 0 70px rgba(4,16,13,.28);transform:translateX(105%);visibility:hidden;transition:transform .42s cubic-bezier(.2,.85,.2,1),visibility .42s;z-index:2;overflow-y:auto;overscroll-behavior:contain}
+ [dir=rtl] header nav{transform:translateX(-105%)}
+ header nav.open{display:flex;transform:none;visibility:visible;animation:none}
+ .hb{position:relative;z-index:3}
+ .navov{display:block;position:fixed;inset:0;z-index:1;background:rgba(4,16,13,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+ body.menu-open .navov{opacity:1;visibility:visible}
+ body.menu-open{overflow:hidden}
+ header{-webkit-backdrop-filter:none;backdrop-filter:none}
+ html,body{overflow-x:clip}
+ .dh{display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;padding:26px 20px 22px;padding-inline-end:72px;background:linear-gradient(160deg,#053f39 0%,#0b7a70 100%);color:#fff}
+ .dh::before,.dh::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
+ .dh::before{width:180px;height:180px;inset-inline-end:-60px;top:-90px}.dh::after{width:110px;height:110px;inset-inline-start:-40px;bottom:-60px}
+ .dh .badge{flex:none;width:48px;height:48px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18);font:800 20px var(--hf);color:#0a7268;position:relative;z-index:1}
+ .dh .badge img{width:38px;height:38px;object-fit:contain}
+ .dh .who2{display:flex;flex-direction:column;min-width:0;position:relative;z-index:1}
+ .dh .who2 b{font:700 17px/1.3 var(--hf);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ [dir=rtl] .dh .who2 b{font-family:"Cairo",system-ui,sans-serif}
+ .dh .who2 span{font-size:13px;opacity:.82;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .dl{display:flex;flex-direction:column;gap:4px;padding:14px 12px}
+ .dl .cap{display:block}
+ .dl .cap{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);padding:6px 12px 4px}
+ header nav .dl a{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;font-size:15px;font-weight:600;color:var(--ink);position:relative}
+ header nav .dl a .nt{flex:1}
+ header nav .dl a::after{content:"";width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);opacity:.3;transition:transform .2s,opacity .2s}
+ [dir=rtl] header nav .dl a::after{transform:rotate(-135deg)}
+ header nav .dl a:hover::after{opacity:.7}
+ .ni{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:11px;background:var(--hov);color:var(--acc);transition:background .2s,color .2s,transform .2s}
+ header nav .dl a:hover .ni{transform:scale(1.06)}
+ header nav .dl a.on{background:var(--accT);color:var(--acc)}
+ header nav .dl a.on .ni{background:var(--acc);color:var(--onacc);box-shadow:0 6px 14px rgba(11,122,112,.3)}
+ header nav .dl a.on::before{content:"";position:absolute;inset-inline-start:-12px;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--acc)}
+ [dir=rtl] header nav .dl a.on::before{border-radius:4px 0 0 4px}
+ header nav.open .dl>*{animation:slidein .42s cubic-bezier(.2,.8,.2,1) both}
+ header nav.open .dl>*:nth-child(2){animation-delay:.04s}header nav.open .dl>*:nth-child(3){animation-delay:.08s}
+ header nav.open .dl>*:nth-child(4){animation-delay:.12s}header nav.open .dl>*:nth-child(5){animation-delay:.16s}
+ header nav.open .dl>*:nth-child(6){animation-delay:.2s}header nav.open .dl>*:nth-child(7){animation-delay:.24s}
+ header nav.open .dl>*:nth-child(n+8){animation-delay:.28s}
+ .df{display:flex;align-items:center;gap:10px;margin-top:auto;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+ .df .lo{margin:0;width:auto;flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
+ .df .meta{flex:1;text-align:center;letter-spacing:.14em}
+ .hb{border-radius:12px;width:42px;height:42px}
+ body.menu-open .hb{border-color:transparent;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+}
+/* ---- Splash / loading page ---- */
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);overflow:hidden;transition:opacity .55s ease,visibility .55s,transform .55s ease}
+#splash.out{opacity:0;visibility:hidden;transform:scale(1.02)}
+#splash .sp-c{position:relative;z-index:3;text-align:center;padding:24px;width:min(560px,92vw);animation:pop .7s cubic-bezier(.2,.8,.2,1) both}
+.sp-logo{width:min(290px,60vw);height:auto;margin:0 auto 6px;filter:drop-shadow(0 14px 30px rgba(11,122,112,.2));animation:breathe 2.8s ease-in-out infinite}
+img.sp-logo.mk-l{display:block}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.02)}}
+.sp-tag{font-family:var(--hf);color:var(--mut);font-size:15px;font-weight:600;letter-spacing:.3em;margin:4px 0 34px}
+[dir=rtl] .sp-tag{font-family:"Cairo",system-ui,sans-serif;letter-spacing:.05em}
+.sp-msg{font-weight:600;color:var(--ink);margin-bottom:12px}
+.sp-bar{height:10px;max-width:420px;margin:0 auto;border-radius:99px;background:var(--line);overflow:hidden}
+.sp-bar i{display:block;position:relative;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--g1),var(--g2));transition:width .35s ease}
+[dir=rtl] .sp-bar i{margin-inline-start:0}
+.sp-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.45) 50%,transparent 100%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+.sp-pct{margin-top:10px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.sp-wave{position:absolute;z-index:0;pointer-events:none}
+.sp-wave.tl{top:-6%;left:-8%;width:min(560px,70vw)}.sp-wave.br{bottom:-8%;right:-8%;width:min(620px,78vw);transform:rotate(180deg)}
+.w-a{stop-color:var(--g1)}.w-b{stop-color:var(--g2)}
+.sp-ic{position:absolute;z-index:1;display:grid;place-items:center;width:76px;height:76px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);color:var(--acc);animation:float 5.5s ease-in-out infinite alternate}
+.sp-ic svg{width:36px;height:36px}
+.sp-ic.i1{left:12%;top:24%}.sp-ic.i2{right:13%;top:13%;animation-delay:-1.4s;transform:rotate(8deg)}
+.sp-ic.i3{left:7%;top:58%;animation-delay:-2.6s}.sp-ic.i4{right:9%;top:45%;animation-delay:-3.8s}
+@keyframes float{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-16px) rotate(4deg)}}
+.sp-star{position:absolute;z-index:1;width:20px;height:20px;fill:var(--acc);animation:twinkle 2.4s ease-in-out infinite}
+.sp-star.s1{left:25%;top:20%}.sp-star.s2{left:23%;top:50%;animation-delay:-.8s;width:14px}.sp-star.s3{right:26%;top:24%;animation-delay:-1.6s;width:16px}.sp-star.s4{right:21%;top:66%;animation-delay:-.4s}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+.sp-city{position:absolute;z-index:0;left:0;right:0;bottom:0;width:100%;height:auto;max-height:30vh;opacity:.9}
+.c-b{fill:var(--accT)}.c-t{fill:var(--line)}.c-w{fill:var(--bg)}
+@media(max-width:700px){.sp-ic{width:58px;height:58px;border-radius:18px}.sp-ic svg{width:28px;height:28px}.sp-ic.i1{left:6%;top:12%}.sp-ic.i2{right:6%;top:9%}.sp-ic.i3{left:5%;top:74%}.sp-ic.i4{right:5%;top:70%}.sp-star.s1{left:12%;top:30%}.sp-star.s3{right:12%;top:30%}}
+/* ---- Responsive header: hamburger menu on small screens (existing colors only) ---- */
+.hb{display:none;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.hb:hover{border-color:var(--acc)}.hb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hb svg line{transition:transform .22s ease,opacity .18s ease;transform-origin:12px 12px}
+.hb[aria-expanded=true] svg line:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.hb[aria-expanded=true] svg line:nth-child(2){opacity:0}
+.hb[aria-expanded=true] svg line:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media(max-width:960px){
+ header{flex-wrap:nowrap;padding:10px 16px;gap:10px}
+ .hb{display:grid}
+ .av>span:not(.ci){display:none}
+ .av{padding-inline:4px}
+}
+@media(max-width:600px){
+ main{padding:20px 14px 56px}
+ h1{font-size:24px}.sub{margin-bottom:18px}
+ .card{padding:16px;border-radius:14px}
+ .bar>*{flex:1 1 100%;max-width:none!important}
+ .bar .btn{width:100%}
+ .two{grid-template-columns:1fr}
+ .tiles4{grid-template-columns:1fr 1fr}
+ .tile .v{font-size:22px}
+ .cta .btn{flex:1 1 auto}
+ .authwrap{margin:2vh auto;border-radius:18px}
+ .auth{padding:26px 20px}
+ .modal{padding:10px;align-items:flex-end}
+ .modal .card{max-height:88vh;border-radius:18px 18px 14px 14px}
+ .acts .btn{flex:1 1 auto}
+ th,td{padding:10px 8px}
+ .hero{padding:2vh 0}
+ .pop{width:min(264px,calc(100vw - 32px))}
+}
+#busy{position:fixed;top:0;left:0;right:0;height:3px;z-index:30;background:linear-gradient(90deg,var(--g1),var(--g2));animation:busy .9s ease-in-out infinite alternate}#busy[hidden]{display:none}@keyframes busy{from{opacity:.35}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="splash" role="progressbar" aria-label="Loading UniPlan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+ <svg class="sp-wave tl" viewBox="0 0 600 420" aria-hidden="true"><defs><linearGradient id="wg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="w-a"/><stop offset="1" class="w-b"/></linearGradient></defs><path d="M0 0h600c-40 70-120 92-210 104-120 16-150 96-240 170C90 324 40 380 0 420z" fill="url(#wg1)" opacity=".9"/><path d="M0 0h470c-60 60-140 60-220 88-90 32-120 120-190 170-26 18-44 40-60 62z" fill="url(#wg1)" opacity=".35" transform="translate(30 30)"/></svg>
+ <svg class="sp-wave br" viewBox="0 0 600 420" aria-hidden="true"><path d="M0 0h600c-40 70-120 92-210 104-120 16-150 96-240 170C90 324 40 380 0 420z" fill="url(#wg1)" opacity=".85"/><path d="M0 0h470c-60 60-140 60-220 88-90 32-120 120-190 170-26 18-44 40-60 62z" fill="url(#wg1)" opacity=".3" transform="translate(40 40)"/></svg>
+ <svg class="sp-city" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="c-t"><circle cx="210" cy="190" r="46"/><circle cx="270" cy="200" r="38"/><circle cx="1330" cy="188" r="48"/><circle cx="1395" cy="200" r="36"/><circle cx="520" cy="206" r="30"/><circle cx="1090" cy="206" r="30"/><rect x="0" y="238" width="1600" height="22"/></g><g class="c-b"><rect x="560" y="140" width="480" height="100"/><path d="M640 140 800 78 960 140z"/><rect x="620" y="140" width="360" height="12"/><rect x="380" y="168" width="180" height="72"/><rect x="1040" y="168" width="180" height="72"/><rect x="560" y="232" width="480" height="8"/></g><g class="c-w"><rect x="650" y="160" width="14" height="72" rx="3"/><rect x="700" y="160" width="14" height="72" rx="3"/><rect x="750" y="160" width="14" height="72" rx="3"/><rect x="836" y="160" width="14" height="72" rx="3"/><rect x="886" y="160" width="14" height="72" rx="3"/><rect x="936" y="160" width="14" height="72" rx="3"/><rect x="782" y="186" width="36" height="46" rx="4"/><rect x="410" y="186" width="20" height="24" rx="2"/><rect x="460" y="186" width="20" height="24" rx="2"/><rect x="510" y="186" width="20" height="24" rx="2"/><rect x="1070" y="186" width="20" height="24" rx="2"/><rect x="1120" y="186" width="20" height="24" rx="2"/><rect x="1170" y="186" width="20" height="24" rx="2"/></g></svg>
+ <div class="sp-ic i1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/></svg></div>
+ <div class="sp-ic i2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/><path d="M22 10v5"/></svg></div>
+ <div class="sp-ic i3" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M14 3v5h5"/><path d="M19 8v4"/><path d="M8 12h6M8 16h3"/><circle cx="17.5" cy="17.5" r="3.5"/><path d="m16 17.6 1.1 1.1 2-2.2"/></svg></div>
+ <div class="sp-ic i4" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z"/><path d="M9 7h7M9 11h5"/></svg></div>
+ <svg class="sp-star s1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg>
+ <svg class="sp-star s2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg>
+ <svg class="sp-star s3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg>
+ <svg class="sp-star s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg>
+ <div class="sp-c">
+  <img class="sp-logo mk-l" src="assets/logo-light.png" alt="UniPlan" width="520" height="524"><img class="sp-logo mk-d" src="assets/logo-dark.png" alt="UniPlan" width="520" height="524">
+  <div class="sp-tag" id="sp-tag">Plan · Register · Achieve</div>
+  <div class="sp-msg" id="sp-msg">Getting things ready…</div>
+  <div class="sp-bar"><i></i></div>
+  <div class="sp-pct">0%</div>
+ </div>
+</div>
+<script>
+var SPLASH=(function(){var el=document.getElementById('splash');if(!el)return {done:function(){}};
+ if(document.documentElement.lang==='ar'){document.getElementById('sp-tag').textContent='خطّط · سجّل · حقّق';document.getElementById('sp-msg').textContent='جارٍ تجهيز كل شيء…';el.setAttribute('aria-label','جارٍ تحميل يوني بلان')}
+ var t0=Date.now(),p=0,fin=false,bar=el.querySelector('.sp-bar i'),pct=el.querySelector('.sp-pct');
+ function set(v){p=v;bar.style.width=v+'%';pct.textContent=Math.round(v)+'%';el.setAttribute('aria-valuenow',String(Math.round(v)))}
+ var tick=setInterval(function(){if(!fin)set(p+(92-p)*0.09)},110);
+ var ended=false;function done(){if(ended)return;ended=true;setTimeout(function(){fin=true;clearInterval(tick);set(100);
+   setTimeout(function(){el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},650)},380)},Math.max(0,1400-(Date.now()-t0)))}
+ setTimeout(done,8000);return {done:done}})();
+</script>
+<header id="hd"></header>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<div id="busy" hidden></div>
+<script>
+// ===================== UniPlan frontend – API edition =====================
+// All academic data and every business rule live in the backend (ASP.NET Core Web API).
+// The browser only keeps the access token (sessionStorage) and UI preferences (localStorage).
+
+var DAYS=['Sun','Mon','Tue','Wed','Thu'];
+var ALLDAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// ---- API base URL: <meta name="uniplan-api-base">, window.UNIPLAN_API_BASE, or a sensible default ----
+var API_BASE=(function(){var m=document.querySelector('meta[name="uniplan-api-base"]'),v=(window.UNIPLAN_API_BASE||(m&&m.content)||'').trim();
+ if(!v)v=(location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&location.port!=='8080'?'http://localhost:5080/api/v1':location.origin+'/api/v1';
+ return v.replace(/\/+$/,'')})();
+
+// ---- UI preferences only (never business data) ----
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+// ---- Session (JWT) ----
+var SKEY='uniplan_session';
+function loadSession(){try{return JSON.parse(sessionStorage.getItem(SKEY)||'null')}catch(e){return null}}
+function saveSession(s){try{sessionStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}}
+function clearSession(){try{sessionStorage.removeItem(SKEY)}catch(e){}}
+
+// ---- Loading indicator ----
+var pending=0;
+function busy(d){pending=Math.max(0,pending+d);var b=document.getElementById('busy');if(b)b.hidden=pending===0;document.documentElement.setAttribute('aria-busy',pending>0?'true':'false')}
+
+// ---- HTTP client ----
+function apiError(message,status,code,details,errors){var e=new Error(message);e.status=status;e.code=code;e.details=details;e.errors=errors;return e}
+async function api(method,path,body,opt){opt=opt||{};busy(1);
+ try{
+  var s=loadSession(),h={'Accept':'application/json','Accept-Language':LANG},res,json=null;
+  if(body!==undefined)h['Content-Type']='application/json';
+  if(s&&s.token&&!opt.anon)h.Authorization='Bearer '+s.token;
+  try{res=await fetch(API_BASE+path,{method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body)})}
+  catch(e){throw apiError('Cannot reach the server at '+API_BASE+'. Make sure the API is running.',0,'NETWORK')}
+  if(res.status!==204){try{json=await res.json()}catch(e){json=null}}
+  if(!res.ok){
+   var er=(json&&json.error)||{},msg=er.message||('Request failed ('+res.status+').');
+   var err=apiError(msg,res.status,er.code,er.details,er.errors);
+   if(res.status===401&&s&&s.token&&!opt.anon){err.handled=true;expired()}
+   throw err}
+  return json?json.data:null
+ }finally{busy(-1)}}
+function fail(e){if(e&&!e.handled)toast(e.message||'An unexpected error occurred. Please try again later.','err')}
+function lock(btn,on){if(btn){btn.disabled=on;btn.setAttribute('aria-busy',on?'true':'false');if(btn.classList.contains('btn'))btn.classList.toggle('is-loading',!!on)}}
+
+// ---- Data cache per page; cleared after every change ----
+var C={},seq=0;
+function cached(key,path){if(C[key])return Promise.resolve(C[key]);return api('GET',path).then(function(d){C[key]=d;return d})}
+function invalidate(){C={}}
+/** Loads every [cacheKey,path] pair, then calls draw(...data). Ignores results of a page the user already left. */
+async function show(loaders,draw){var my=++seq;
+ if(loaders.some(function(k){return !C[k[0]]}))$('#app').innerHTML=skeleton();
+ var data;
+ try{data=await Promise.all(loaders.map(function(k){return cached(k[0],k[1])}))}
+ catch(e){SPLASH.done();if(my!==seq||e.handled)return;$('#app').innerHTML='<div class="card warnc"><b>'+esc(e.message)+'</b></div><p><button class="btn o" id="retry">Try again</button></p>';$('#retry').onclick=function(){render()};return}
+ if(my!==seq)return;
+ draw.apply(null,data);enhance($('#app'));SPLASH.done()}
+function skeleton(){return '<div aria-busy="true"><span class="sr">Loading…</span><div class="skel sk-h"></div><div class="skel sk-s"></div><div class="grid">'+[1,2,3,4,5,6].map(function(){return '<div class="skel sk-c"></div>'}).join('')+'</div></div>'}
+function skelRows(){return '<div aria-busy="true"><span class="sr">Loading…</span>'+[1,2,3,4].map(function(){return '<div class="skel sk-r"></div>'}).join('')+'</div>'}
+function debounce(f,ms){var t;return function(){var a=arguments;clearTimeout(t);t=setTimeout(function(){f.apply(null,a)},ms)}}
+
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function fmtD(s){if(!s)return '';var d=new Date(s);return isNaN(d)?String(s).slice(0,10):iso(d)}
+function hr(t){var p=String(t).split(':');return (+p[0])+(+p[1]||0)/60}
+
+var user=null,view='home',selSem=0,regSem=-1,stuQ='',regQ='',regT='',admQ='',admF=0,resetState={email:'',token:'',until:0},timer=null;
+var SMAP={Completed:'done',Registered:'reg',Available:'open',Locked:'locked',NotOffered:'off'};
+
+var PREF=ld('cr3_pref',{lang:(navigator.language||'').slice(0,2)==='ar'?'ar':'en',theme:'system'}),LANG=PREF.lang;
+function applyPref(){LANG=PREF.lang;var d=document.documentElement;d.lang=LANG;d.dir=LANG==='ar'?'rtl':'ltr';if(PREF.theme==='system')d.removeAttribute('data-theme');else d.setAttribute('data-theme',PREF.theme);sv('cr3_pref',PREF)}
+
+var DAYAR={Sun:'الأحد',Mon:'الاثنين',Tue:'الثلاثاء',Wed:'الأربعاء',Thu:'الخميس'};
+var D={'University Course Registration':'نظام تسجيل المقررات الجامعية','Log in':'تسجيل الدخول','Create account':'إنشاء حساب','Log out':'تسجيل الخروج','Courses':'المقررات','Degree map':'خريطة الخطة','My courses':'مقرراتي','Schedule':'الجدول','My plan':'خطتي','Manage courses':'إدارة المقررات','Student':'طالب','Admin':'أدمن','Language':'اللغة','Theme':'المظهر','Light':'فاتح','Dark':'داكن','System':'حسب الجهاز','Account':'الحساب',
+'Computer Science · 134 credit hours':'علوم الحاسب · 134 ساعة معتمدة','Your degree, mapped. Register for what comes next.':'خطتك الدراسية على خريطة. سجّل ما يأتي بعده.','Tell us what you have passed and your GPA. We show only the courses you can take, within your credit-hour limit, on a map of the whole degree.':'أخبرنا بما اجتزته ومعدلك التراكمي. سنعرض لك المقررات المتاحة لك فقط ضمن حد ساعاتك، على خريطة الخطة كاملة.','No double bookings':'لا تعارض في المواعيد','Time clashes are caught before you register.':'نمنع التعارض قبل إتمام التسجيل.','Live seat counts':'المقاعد المتاحة لحظيًا','See how many seats are left in every course.':'اعرف عدد المقاعد المتبقية في كل مقرر.','A map of your degree':'خريطة لخطتك','Follow every prerequisite from year one to graduation.':'تتبّع كل المتطلبات من السنة الأولى حتى التخرج.',
+'Plan your degree, not just your courses.':'خطط لدراستك، لا لمقرراتك فقط.','Only the courses you can take, shown for you.':'تظهر لك المقررات المتاحة لك فقط.','Credit limit set from your GPA.':'حد الساعات يتحدد من معدلك.','No schedule clashes, ever.':'لا تعارض في الجدول أبدًا.',
+'Staff sign in':'دخول الموظفين','Create your account':'أنشئ حسابك','Authorized staff only.':'للموظفين المصرّح لهم فقط.','You need an account before you can log in.':'تحتاج إلى حساب قبل تسجيل الدخول.','Log in with the account you created.':'سجّل الدخول بالحساب الذي أنشأته.','Full name':'الاسم الكامل','University email':'البريد الجامعي','Password':'كلمة المرور','Confirm password':'تأكيد كلمة المرور','At least 8 characters.':'8 أحرف على الأقل.','Already have an account?':'لديك حساب بالفعل؟','No account yet?':'ليس لديك حساب؟',
+'Enter a valid email address.':'أدخل بريدًا إلكترونيًا صحيحًا.','Enter your full name.':'أدخل اسمك الكامل.','Password must be at least 8 characters.':'يجب ألا تقل كلمة المرور عن 8 أحرف.','Passwords do not match.':'كلمتا المرور غير متطابقتين.','An account with this email already exists. Log in instead.':'يوجد حساب بهذا البريد. سجّل الدخول بدلًا من ذلك.','Account created. Log in to continue.':'تم إنشاء الحساب. سجّل الدخول للمتابعة.','Incorrect email or password.':'البريد أو كلمة المرور غير صحيحة.',
+'Tell us where you are. We show only the courses you can take next and set your credit-hour limit from your GPA.':'أخبرنا بمرحلتك الدراسية. سنعرض لك المقررات التي يمكنك أخذها فقط، ونحدد حد ساعاتك من معدلك.','Current year':'السنة الحالية','GPA (0.00 to 4.00)':'المعدل التراكمي (من 0.00 إلى 4.00)','Enter your GPA to see your credit-hour limit.':'أدخل معدلك لمعرفة حد الساعات.','Courses you have already passed':'المقررات التي اجتزتها','Select everything before my year':'تحديد كل ما قبل سنتي','Tick a course and its prerequisites are ticked for you. New first-year student? Leave everything unticked.':'عند تحديد مقرر تُحدَّد متطلباته تلقائيًا. طالب جديد بالسنة الأولى؟ اترك كل شيء بلا تحديد.','Save plan':'حفظ الخطة','Enter a GPA between 0 and 4.':'أدخل معدلًا بين 0 و4.',
+'Courses you can take':'المقررات المتاحة لك','Only courses up to your year, with prerequisites passed, are shown.':'تظهر فقط المقررات حتى سنتك الحالية التي اجتزت متطلباتها.','Credit hours':'الساعات المعتمدة','GPA':'المعدل','Search by code, title or instructor':'ابحث بالكود أو الاسم أو المحاضر','Search courses':'بحث في المقررات','Show locked courses':'إظهار المقررات المقفولة','Nothing to show. Pass more courses in My plan, or tick Show locked courses.':'لا يوجد ما يُعرض. حدّث المقررات التي اجتزتها في خطتي، أو فعّل إظهار المقررات المقفولة.','Register':'تسجيل','Drop':'حذف','Full':'مكتمل',
+'Code':'الكود','Title':'الاسم','Instructor':'المحاضر','Time':'الموعد','You have not registered for any course yet.':'لم تسجّل في أي مقرر بعد.','Browse courses':'تصفح المقررات','Weekly schedule':'الجدول الأسبوعي','Each block starts at its class time.':'يبدأ كل مربع عند موعد المحاضرة.','Register for a course and it will appear here.':'سجّل في مقرر وسيظهر هنا.',
+'Passed':'تم اجتيازه','Registered':'مسجّل','Available now':'متاح الآن','Locked':'مقفول','No prerequisites':'بلا متطلبات',
+'Add, edit, delete courses and control capacity.':'أضف المقررات وعدّلها واحذفها وتحكم في السعة.','Add course':'إضافة مقرر','Enrolled':'المسجلون','Capacity':'السعة','Students':'الطلاب','Edit':'تعديل','Delete':'حذف','Close':'إغلاق','No students registered yet.':'لا يوجد طلاب مسجلون بعد.','Credits':'الساعات','Day':'اليوم','Room':'القاعة','Start hour':'ساعة البداية','End hour':'ساعة النهاية','Save course':'حفظ المقرر','Cancel':'إلغاء','Code, title and instructor are required.':'الكود والاسم والمحاضر مطلوبة.','End hour must be after start hour.':'يجب أن تكون ساعة النهاية بعد البداية.',
+'Dr. Hala Mostafa':'د. هالة مصطفى','Dr. Omar Fathy':'د. عمر فتحي','Dr. Mona Adel':'د. منى عادل','Dr. Karim Nabil':'د. كريم نبيل','Dr. Sara Hassan':'د. سارة حسن','Dr. Tarek Samir':'د. طارق سمير'};
+Object.assign(D,{'UniPlan':'يوني بلان','Dashboard':'الرئيسية','Study plan':'الخطة الدراسية','My registrations':'تسجيلاتي','Profile':'الملف الدراسي','Courses and sections':'المقررات والشعب','Semester and rules':'الفصل والقواعد','Fall 2026':'خريف 2026','Spring 2027':'ربيع 2027',
+'Smart academic planning and course registration':'تخطيط أكاديمي ذكي وتسجيل المقررات','Plan your degree. Register with confidence.':'خطط لدراستك. سجّل بثقة.','UniPlan shows your study plan semester by semester, tells you which courses are available and why others are locked, and checks every registration rule before it is confirmed.':'يعرض لك UniPlan خطتك الدراسية ترمًا بترم، ويوضح المقررات المتاحة وسبب قفل غيرها، ويتحقق من كل شروط التسجيل قبل تأكيده.','One semester at a time':'ترم واحد في كل مرة','Courses are grouped by semester, so you only see what applies to you.':'المقررات مقسّمة حسب الترم فلا يظهر لك إلا ما يخصك.','Every rule checked':'كل الشروط يتم فحصها','Prerequisites, seats, time clashes and your credit limit are verified.':'يتم فحص المتطلبات والمقاعد وتعارض المواعيد وحد الساعات.','Track your progress':'تابع تقدمك','See passed and remaining credit hours and your plan progress.':'اعرف الساعات المجتازة والمتبقية ونسبة التقدم في الخطة.',
+'Current semester':'الترم الحالي','Passed credit hours':'الساعات المجتازة','Remaining hours':'الساعات المتبقية','Registered courses':'المقررات المسجلة','Hours you can still register':'الساعات التي يمكنك تسجيلها','Plan progress':'التقدم في الخطة','Registration is closed':'التسجيل مغلق','Registration is closed.':'التسجيل مغلق حاليًا.','This course is not offered this semester.':'هذا المقرر غير مطروح في هذا الفصل.','The drop period has ended.':'انتهت فترة الحذف.',
+'Pick a semester to see its courses, their status and why a course is locked.':'اختر ترمًا لترى مقرراته وحالتها وسبب قفل أي مقرر.','Completed':'مكتمل','Available':'متاح','Not offered':'غير مطروح','Not offered this semester':'غير مطروح هذا الفصل','Prerequisites: none':'المتطلبات: لا يوجد',
+'Register for courses':'تسجيل المقررات','Choose a semester. Only courses of that semester are shown, so nothing gets registered by mistake.':'اختر ترمًا. تظهر فقط مقررات هذا الترم حتى لا تسجّل شيئًا بالخطأ.','All my semesters':'كل ترماتي','Search by code or name':'ابحث بالكود أو الاسم','Section':'الشعبة',
+'Current registrations':'التسجيلات الحالية','Registration history':'سجل التسجيلات','Semester':'الترم','Date':'التاريخ','Status':'الحالة','Dropped on':'تاريخ الحذف','Active':'نشط','Dropped':'محذوف','No registrations yet.':'لا توجد تسجيلات بعد.','Nothing to show.':'لا يوجد ما يُعرض.','Select everything before my semester':'تحديد كل ما قبل ترمي','Not offered':'غير مطروح',
+'Manage courses, sections, capacity and the study plan.':'أدر المقررات والشعب والسعة والخطة الدراسية.','All semesters':'كل الترمات','Course':'المقرر','Open':'فتح','Disable':'تعطيل','Enable':'تفعيل','Disabled':'معطّل','Prerequisites (codes, comma separated)':'المتطلبات (أكواد مفصولة بفواصل)','Offered (active)':'مطروح (مفعّل)','Yes':'نعم','No':'لا','Course code already exists.':'كود المقرر موجود بالفعل.','Semester must be between 1 and 8.':'يجب أن يكون الترم بين 1 و8.','A course cannot be its own prerequisite.':'لا يمكن أن يكون المقرر متطلبًا لنفسه.','This would create a circular prerequisite.':'هذا سيُنشئ متطلبات دائرية.',
+'Set the current semester, registration and drop periods, and the credit-hour limits.':'حدد الفصل الحالي وفترتي التسجيل والحذف وحدود الساعات.','Registration starts':'بداية التسجيل','Registration ends':'نهاية التسجيل','Drop period ends':'نهاية فترة الحذف','Total credit hours required':'إجمالي الساعات المطلوبة','Credit-hour limit by GPA':'حد الساعات حسب المعدل','Maximum credit hours':'الحد الأقصى للساعات','GPA below':'المعدل أقل من','GPA up to':'المعدل حتى','GPA above':'المعدل أعلى من','Save settings':'حفظ الإعدادات','Dates are not in a valid order.':'ترتيب التواريخ غير صحيح.','GPA limits must increase between 0 and 4.':'يجب أن تتزايد حدود المعدل بين 0 و4.','Settings saved.':'تم حفظ الإعدادات.','GPA':'المعدل','Your semester is not offered this term. Update your semester in your profile.':'ترمك الحالي غير مطروح في هذا الفصل. حدّث ترمك من الملف الدراسي.','Update my profile':'تحديث ملفي'});
+var TT={'English 1':'اللغة الإنجليزية (1)','Computer Ethics':'أخلاقيات الحاسوب','Mathematics 1':'رياضة (1)','Physics':'فيزياء','Computer Software Packages':'حزم برامج الحاسوب','Intro to Computer Science':'مقدمة في علوم الحاسب','English 2':'اللغة الإنجليزية (2)','Computer Programming':'برمجة الحاسبات','Mathematics 2':'رياضة (2)','Discrete Mathematics':'الرياضيات غير المتصلة','Linear Algebra':'الجبر الخطي','Human Rights':'حقوق الإنسان','Business Administration':'إدارة الأعمال','Object-Oriented Programming':'البرمجة الشيئية','Intro to Database Systems':'مقدمة في نظم قواعد البيانات','Statistics & Probability':'إحصاء واحتمالات','Quality Assurance':'ضبط وتوكيد الجودة','Logic Design':'التصميم المنطقي','Operations Research':'بحوث العمليات','Data Structures & Algorithms':'هياكل البيانات والخوارزميات','Intro to Operating Systems':'مقدمة نظم التشغيل','File Processing':'معالجة الملفات','Systems Analysis & Design':'تحليل وتصميم النظم','Computer Economics':'اقتصاديات الحوسبة','Assembly Language':'لغة التجميع','Web Programming':'برمجة الويب','Software Engineering':'هندسة البرمجيات','Logic Programming':'البرمجة المنطقية','Computer Networks':'مقدمة في شبكات الحاسب','Computer Architecture':'بناء الحاسب','Machine Learning':'تعلم الآلة','Computer Graphics':'الرسم بالحاسب','Mobile App Development':'تطوير تطبيقات الجوال','Compiler Theory':'نظرية وتصميم المترجمات','Artificial Intelligence':'الذكاء الاصطناعي','Digital Image Processing':'معالجة الصور الرقمية','Graduation Project 1':'مشروع التخرج (1)','Distributed Systems':'الأنظمة الموزعة','Information Security':'أمن المعلومات','Graduation Project 2':'مشروع التخرج (2)'};
+for(var k in TT)D[k]=TT[k];
+var P=[[/^Welcome, (.+)\. Set up your plan$/,function(m,n){return 'أهلًا '+n+'، جهّز خطتك'}],
+[/^A GPA of ([\d.]+) allows up to (\d+) credit hours\.$/,function(m,g,h){return 'معدل '+g+' يسمح بحد أقصى '+h+' ساعة معتمدة.'}],
+[/^of (\d+)$/,function(m,n){return 'من '+n}],
+[/^(\d+) seats left$/,function(m,n){return 'المقاعد المتبقية: '+n}],
+[/^(.+) · (\d+) credits$/,function(m,c,n){return c+' · '+n+' ساعة'}],
+[/^(.+) · until (\d\d:\d\d)$/,function(m,r,t){return r+' · حتى '+t}],
+[/^(\w{3}) (\d\d:\d\d)–(\d\d:\d\d), room (.+)$/,function(m,d,a,b,r){return (DAYAR[d]||d)+' '+a+'–'+b+'، القاعة '+r}],
+[/^Not available yet\. Needs (.+)\.$/,function(m,x){return 'غير متاح بعد. يحتاج '+x+'.'}],
+[/^Needs (.+)$/,function(m,x){return 'يحتاج '+x}],
+[/^That would pass your limit of (\d+) credit hours\. Drop a course first\.$/,function(m,n){return 'سيتجاوز هذا حدك البالغ '+n+' ساعة. احذف مقررًا أولًا.'}],
+[/^(.+) is full\.$/,function(m,x){return x+' مكتمل العدد.'}],
+[/^Time clash with (.+) \((\w{3}) (\d\d:\d\d)–(\d\d:\d\d)\)\.$/,function(m,c,d,a,b){return 'تعارض في الموعد مع '+c+' ('+(DAYAR[d]||d)+' '+a+'–'+b+').'}],
+[/^Registered for (.+)\.$/,function(m,x){return 'تم التسجيل في '+x+'.'}],
+[/^Dropped (.+)\.$/,function(m,x){return 'تم حذف '+x+'.'}],
+[/^Plan saved\. Credit-hour limit: (\d+)\.$/,function(m,n){return 'تم حفظ الخطة. حد الساعات: '+n+'.'}],
+[/^(\d+) courses, (\d+) credits$/,function(m,a,b){return a+' مقررات، '+b+' ساعة'}],
+[/^(\d+) of (\d+) credit hours passed\. Hover or focus a course to trace what it needs and what it unlocks\.$/,function(m,a,b){return 'تم اجتياز '+a+' من '+b+' ساعة معتمدة. مرّر المؤشر على أي مقرر لتتبع متطلباته وما يفتحه.'}],
+[/^Year (\d), term (\d)$/,function(m,y,t){return 'السنة '+y+'، الترم '+t}],
+[/^Elective (\d)$/,function(m,n){return 'اختياري ('+n+')'}],
+[/^Elective (\d) \((.+)\)$/,function(m,n,l){return 'اختياري ('+n+') '+l}],
+[/^Capacity cannot be below the (\d+) enrolled students\.$/,function(m,n){return 'لا يمكن أن تقل السعة عن عدد المسجلين ('+n+').'}],
+[/^Capacity updated for (.+)\.$/,function(m,x){return 'تم تحديث سعة '+x+'.'}],
+[/^Deleted (.+)\.$/,function(m,x){return 'تم حذف '+x+'.'}],
+[/^Saved (.+)\.$/,function(m,x){return 'تم حفظ '+x+'.'}],
+[/^Delete (.+)\? Registered students will be dropped\.$/,function(m,x){return 'حذف '+x+'؟ سيتم حذف تسجيل الطلاب فيه.'}],
+[/^Capacity for (.+)$/,function(m,x){return 'سعة '+x}],
+[/^(.+) students$/,function(m,x){return 'طلاب '+x}],
+[/^(\d+) of (\d+) enrolled$/,function(m,a,b){return 'المسجلون '+a+' من '+b}],
+[/^Showing a sample of (\d+)\.$/,function(m,n){return 'عرض عينة من '+n+'.'}],
+[/^Edit (.+)$/,function(m,x){return 'تعديل '+x}],
+[/^([A-Z]{1,2}\d{3}) (.+)$/,function(m,c,t){return D[t]?c+' '+D[t]:undefined}]];
+P.unshift([/^Semester (\d) course\. You are in semester (\d)\.$/,function(m,a,b){return 'مقرر من الترم '+a+'. أنت في الترم '+b+'.'}],[/^You are in Semester (\d)\. Courses of later semesters stay locked until you move up\.$/,function(m,a){return 'أنت في الترم '+a+'. مقررات الترمات الأعلى تظل مقفولة حتى تنتقل إليها.'}],[/^Offered semesters: (.+)$/,function(m,x){return 'الترمات المطروحة: '+x}],[/^Hello (.+)$/,function(m,x){return 'أهلًا '+x}],[/^Registration is open until (.+)$/,function(m,x){return 'التسجيل مفتوح حتى '+x}],[/^Semester (\d) · (\d+) credit hours$/,function(m,a,b){return 'الترم '+a+' · '+b+' ساعة معتمدة'}],[/^Prerequisites: (.+)$/,function(m,x){return 'المتطلبات: '+x}],
+[/^Section (\w) · (.+?)(?: · (\d+) seats left| · (Full|Closed))?$/,function(m,n,mid,k,f){return 'الشعبة '+n+' · '+tr(mid)+(k?' · متبقي '+k+' مقعد':f?(f==='Full'?' · مكتملة':' · مغلقة'):'')}],
+[/^You have already passed (.+)\.$/,function(m,x){return 'سبق أن اجتزت '+x+'.'}],[/^You are already registered in (.+)\.$/,function(m,x){return 'أنت مسجّل بالفعل في '+x+'.'}],
+[/^Section (\w) of (.+) is full or closed\.$/,function(m,n,c){return 'الشعبة '+n+' من '+c+' مكتملة أو مغلقة.'}],[/^Section (\w) of (.+) is now (open|closed)\.$/,function(m,n,c,o){return 'أصبحت الشعبة '+n+' من '+c+(o==='open'?' مفتوحة.':' مغلقة.')}],
+[/^Total: (\d+) credit hours$/,function(m,n){return 'الإجمالي: '+n+' ساعة معتمدة'}],[/^Section (\w)$/,function(m,n){return 'الشعبة '+n}],[/^(.+) · Section (\w)$/,function(m,c,n){return c+' · الشعبة '+n}],
+[/^Disabled (.+)\.$/,function(m,x){return 'تم تعطيل '+x+'.'}],[/^Enabled (.+)\.$/,function(m,x){return 'تم تفعيل '+x+'.'}],[/^Unknown prerequisite: (.+)$/,function(m,x){return 'متطلب غير معروف: '+x}]);
+
+Object.assign(D,{'No GPA yet':'لا يوجد معدل بعد','Limit for students without a GPA (first semester)':'حد الساعات للطالب بدون معدل (الترم الأول)','Computer Science':'علوم الحاسب','Confirm registration':'تأكيد التسجيل','All registration conditions are met.':'كل شروط التسجيل مستوفاة.','Credit hours':'الساعات المعتمدة','Lecture times':'مواعيد المحاضرات','Total after registration':'الإجمالي بعد التسجيل','Confirm':'تأكيد','Choose a section first.':'اختر شعبة أولًا.','This course is not in your study plan.':'هذا المقرر ليس ضمن خطتك الدراسية.','The drop period is not open.':'فترة الحذف غير متاحة حاليًا.','Term ended':'انتهى الترم','Room not set':'القاعة غير محددة','Some registrations no longer meet the rules.':'بعض التسجيلات لم تعد تستوفي الشروط.','Your semester is not offered this term. Ask the administrator to update your academic record.':'ترمك الحالي غير مطروح في هذا الفصل. اطلب من الإدارة تحديث سجلك الأكاديمي.','Drop period is closed':'فترة الحذف مغلقة','Course list':'قائمة المقررات','These are the courses offered this semester. Choose a section, then confirm.':'هذه هي المقررات المطروحة هذا الفصل. اختر الشعبة ثم أكّد التسجيل.','All offered courses':'كل المقررات المطروحة','Closed':'مغلقة','Full':'مكتملة','Each block covers its lecture time.':'كل مربع يغطي وقت المحاضرة.','Your academic record is managed by the administration.':'تدير الإدارة سجلك الأكاديمي.','Program':'البرنامج','Maximum credit hours':'الحد الأقصى للساعات','Passed courses':'المقررات المجتازة','Courses not yet passed':'مقررات لم تُجتز بعد','Seats left':'المقاعد المتبقية','Not in study plan':'خارج الخطة','Remove from plan':'إزالة من الخطة','Add to plan':'إضافة للخطة','Students':'الطلاب','Registrations':'التسجيلات','Manage each student\'s academic record and view their registrations.':'أدر السجل الأكاديمي لكل طالب واعرض تسجيلاته.','Search by name or email':'ابحث بالاسم أو البريد','Search students':'بحث في الطلاب','Student':'طالب','Academic record':'السجل الأكاديمي','Ticking a course also ticks its prerequisites.':'عند تحديد مقرر تُحدَّد متطلباته أيضًا.','Select everything before this semester':'تحديد كل ما قبل هذا الترم','Save record':'حفظ السجل','Record saved.':'تم حفظ السجل.','Check before saving':'راجع قبل الحفظ','This change affects current registrations. No record will be deleted.':'هذا التغيير يؤثر على التسجيلات الحالية. لن يُحذف أي سجل.','Save anyway':'احفظ على أي حال','Search a student\'s registrations or view the registrations of a semester.':'ابحث في تسجيلات طالب أو اعرض تسجيلات ترم.','No students with accounts are registered yet.':'لا يوجد طلاب أصحاب حسابات مسجلون بعد.','In study plan':'ضمن الخطة','Add section':'إضافة شعبة','Remove section':'حذف الشعبة','Lecture days':'أيام المحاضرات','This section has registration records. Close it instead.':'لهذه الشعبة سجلات تسجيل. أغلقها بدلًا من حذفها.','No more sections can be added.':'لا يمكن إضافة شعب أخرى.','Use only letters, numbers and dashes in the code.':'استخدم حروفًا إنجليزية وأرقامًا وشرطات فقط في الكود.','Credits must be between 1 and 6.':'يجب أن تكون الساعات بين 1 و6.','Choose at least one lecture day.':'اختر يوم محاضرة واحدًا على الأقل.','Lecture hours must be whole hours between 08:00 and 18:00.':'مواعيد المحاضرات ساعات صحيحة بين 08:00 و18:00.','Capacity must be a whole number of at least 1.':'يجب أن تكون السعة رقمًا صحيحًا لا يقل عن 1.','Drop period starts':'بداية فترة الحذف','Total credit hours must be a positive whole number.':'يجب أن يكون إجمالي الساعات رقمًا صحيحًا موجبًا.','Maximum hours must be positive whole numbers.':'يجب أن تكون الحدود القصوى أرقامًا صحيحة موجبة.'});
+P.unshift([/^No GPA yet\. First-semester limit: (\d+) credit hours\.$/,function(m,n){return 'لا يوجد معدل بعد. حد أول ترم: '+n+' ساعة معتمدة.'}],[/^Drop is open until (.+)$/,function(m,x){return 'الحذف متاح حتى '+x}],[/^(\d+) credit hours$/,function(m,n){return n+' ساعة معتمدة'}],[/^Room (.+)$/,function(m,x){return x==='not set'?undefined:'القاعة '+x}],[/^Your section: (\w)$/,function(m,n){return 'شعبتك: '+n}],
+[/^([A-Z0-9-]+) needs (.+)$/,function(m,c,x){return c+' يحتاج '+tr(x)}],[/^Registered hours are above the limit of (\d+)$/,function(m,n){return 'الساعات المسجلة أعلى من الحد وهو '+n}],[/^([A-Z0-9-]+) will be marked Completed$/,function(m,c){return 'سيصبح '+c+' مقررًا مكتملًا'}],
+[/^Students are registered in (.+) this semester\.$/,function(m,c){return 'يوجد طلاب مسجلون في '+c+' هذا الفصل.'}],[/^([A-Z0-9-]+) is a prerequisite of ([A-Z0-9-]+)\.$/,function(m,a,b){return a+' متطلب للمقرر '+b+'.'}],[/^Add the prerequisite (.+) to the plan first\.$/,function(m,c){return 'أضف المتطلب '+c+' إلى الخطة أولًا.'}],
+[/^Added to the plan: (.+)\.$/,function(m,c){return 'تمت الإضافة إلى الخطة: '+c+'.'}],[/^Removed from the plan: (.+)\.$/,function(m,c){return 'تمت الإزالة من الخطة: '+c+'.'}],[/^Plus (\d+) sample seats without accounts\.$/,function(m,n){return 'بالإضافة إلى '+n+' مقعدًا تجريبيًا بدون حسابات.'}],
+[/^This time would clash with another course of (.+)\.$/,function(m,x){return 'هذا الموعد يتعارض مع مقرر آخر للطالب '+x+'.'}],[/^This would put (.+) above the credit-hour limit\.$/,function(m,x){return 'هذا يجعل '+x+' يتجاوز حد الساعات.'}],
+[/^Time clash with ([A-Z0-9-]+) \((.+)\)\.$/,function(m,c,w){return 'تعارض في الموعد مع '+c+' ('+tr(w)+').'}],
+[/^((?:Sun|Mon|Tue|Wed|Thu)(?:, (?:Sun|Mon|Tue|Wed|Thu))*)( .*)?$/,function(m,d,r){return d.split(', ').map(function(x){return DAYAR[x]}).join('، ')+(r||'')}]);
+function tr(s){if(LANG!=='ar')return s;var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),k=m[2];if(!k)return s;var r=D[k];
+ if(r===undefined)for(var i=0;i<P.length;i++){var x=k.match(P[i][0]);if(x){r=P[i][1].apply(null,x);if(r!==undefined)break}}
+ if(r===undefined)r=k.replace(/\b(Sun|Mon|Tue|Wed|Thu)\b/g,function(d){return DAYAR[d]}).replace(/Year (\d)/g,'السنة $1').replace(/Semester (\d)/g,'الترم $1');
+ return m[1]+r+m[3]}
+function ta(el){['placeholder','aria-label','title'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(v){var t=tr(v);if(t!==v)el.setAttribute(a,t)}})}
+function tx(n){if(LANG!=='ar')return;if(n.nodeType===3){var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+ if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName))return;ta(n);n.querySelectorAll('[placeholder],[aria-label],[title]').forEach(ta);
+ var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),t,L=[];while(t=w.nextNode())L.push(t);L.forEach(function(t){var v=tr(t.nodeValue);if(v!==t.nodeValue)t.nodeValue=v})}
+new MutationObserver(function(ms){if(LANG!=='ar')return;ms.forEach(function(m){m.addedNodes.forEach(tx)})}).observe(document.body,{childList:true,subtree:true});
+// ---- Translations for texts added with the API version ----
+Object.assign(D,{'Loading…':'جارٍ التحميل…','Email provider':'مزوّد البريد','Sender email':'بريد المُرسِل','App Password':'كلمة مرور التطبيق (App Password)','SMTP server':'خادم SMTP','Port':'المنفذ','Security':'التشفير','Other':'أخرى','Save email settings':'حفظ إعدادات البريد','Email settings saved.':'تم حفظ إعدادات البريد.','Saved. Leave empty to keep it.':'محفوظة. اتركها فارغة للإبقاء عليها.','Not set up yet. Fill in the form below and save.':'لم يتم الإعداد بعد. املأ البيانات بالأسفل ثم احفظ.','Gmail: turn on 2-Step Verification, then create an App Password at':'Gmail: فعّل التحقق بخطوتين، ثم أنشئ كلمة مرور تطبيق من','. The password is stored encrypted and is never shown again.':'. تُحفظ كلمة المرور مشفّرة ولا تُعرض مرة أخرى.','Enter the sender email address.':'أدخل بريد المُرسِل.','Enter the mail server (for Gmail: smtp.gmail.com).':'أدخل خادم البريد (لـ Gmail: smtp.gmail.com).','Port must be between 1 and 65535 (usually 587).':'يجب أن يكون المنفذ بين 1 و65535 (غالبًا 587).','Plan · Register · Achieve':'خطّط · سجّل · حقّق','Loading UniPlan':'جارٍ تحميل يوني بلان','Menu':'القائمة','Show password':'إظهار كلمة المرور','Hide password':'إخفاء كلمة المرور','Email for password reset codes':'البريد المستخدم لإرسال رموز استعادة كلمة المرور','Checking…':'جارٍ التحقق…','Send test email':'إرسال بريد تجريبي','Not set up yet. Run scripts\\setup-email.ps1 on the server, then restart the API.':'لم يتم الإعداد بعد. شغّل scripts\\setup-email.ps1 على السيرفر ثم أعد تشغيل الـ API.','Password reset by email is not available yet. Please contact the administrator.':'استعادة كلمة المرور بالبريد غير متاحة حاليًا. تواصل مع الإدارة.','Are you sure you want to log out?':'هل أنت متأكد أنك تريد تسجيل الخروج؟','You have been logged out.':'تم تسجيل الخروج بنجاح.','Try again':'حاول مرة أخرى','Forgot password?':'نسيت كلمة المرور؟','Reset your password':'استعادة كلمة المرور','Enter your account email. We will send you a 6-digit code.':'أدخل بريد حسابك وسنرسل لك رمزًا من 6 أرقام.','Send code':'إرسال الرمز','Enter the code':'أدخل الرمز','We sent a 6-digit code to your email. It expires in 5 minutes.':'أرسلنا رمزًا من 6 أرقام إلى بريدك. تنتهي صلاحيته خلال 5 دقائق.','Verification code':'رمز التحقق','Verify':'تحقق','Resend code':'إعادة إرسال الرمز','Choose a new password':'اختر كلمة مرور جديدة','New password':'كلمة المرور الجديدة','Save password':'حفظ كلمة المرور','Back to log in':'العودة لتسجيل الدخول','Enter the 6-digit code.':'أدخل الرمز المكوّن من 6 أرقام.','Enter your password.':'أدخل كلمة المرور.',
+'Cannot reach the server. Check your connection and try again.':'تعذّر الوصول إلى الخادم. تحقّق من الاتصال وحاول مرة أخرى.','Your session has expired. Log in again.':'انتهت جلستك. سجّل الدخول مرة أخرى.','Log in to continue. Your session may have expired.':'سجّل الدخول للمتابعة. ربما انتهت جلستك.','You do not have permission for this action.':'ليست لديك صلاحية لهذا الإجراء.','An unexpected error occurred. Please try again later.':'حدث خطأ غير متوقع. حاول لاحقًا.','Too many requests. Wait a moment and try again.':'طلبات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.',
+'The code is invalid or has expired.':'الرمز غير صحيح أو انتهت صلاحيته.','Too many wrong codes. Request a new code.':'محاولات خاطئة كثيرة. اطلب رمزًا جديدًا.','The reset session is invalid or has expired. Request a new code.':'جلسة الاستعادة غير صالحة أو انتهت. اطلب رمزًا جديدًا.','Your password has been changed. Log in with your new password.':'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.','Password must be at least 8 characters and include upper-case and lower-case letters and a number.':'يجب ألا تقل كلمة المرور عن 8 أحرف وأن تحتوي على حرف كبير وحرف صغير ورقم.','At least 8 characters, with upper-case and lower-case letters and a number.':'8 أحرف على الأقل، تشمل حرفًا كبيرًا وحرفًا صغيرًا ورقمًا.','Too many failed attempts. Try again in 15 minutes or reset your password.':'محاولات فاشلة كثيرة. حاول بعد 15 دقيقة أو استعد كلمة المرور.',
+'No current semester':'لا يوجد فصل حالي','Student number':'رقم الطالب','Course code cannot be changed.':'لا يمكن تغيير كود المقرر.','The data was changed by someone else. Reload and try again.':'غيّر مستخدم آخر هذه البيانات. أعد التحميل وحاول مرة أخرى.','Only registrations of the current semester can be dropped.':'يمكن حذف تسجيلات الفصل الحالي فقط.','Completed':'مكتمل','No GPA rules found.':'لا توجد قواعد للمعدل.','Not offered this semester':'غير مطروح هذا الفصل'});
+P.unshift([/^Codes are sent from (.+)$/,function(m,x){return 'يتم إرسال الرموز من '+x}],[/^Test email sent to (.+)\.$/,function(m,x){return 'تم إرسال بريد تجريبي إلى '+x+'.'}],[/^Email could not be sent: (.+)$/,function(m,x){return 'تعذّر إرسال البريد: '+x}]);
+P.unshift([/^Cannot reach the server at (\S+)\. Make sure the API is running\.$/,function(m,u){return 'تعذّر الوصول إلى الخادم على '+u+'. تأكد أن الـ API شغّال.'}]);
+P.unshift([/^If an account exists for this email, a verification code has been sent\. It expires in (\d+) minutes\.$/,function(m,n){return 'إذا كان هناك حساب بهذا البريد فقد أُرسل رمز التحقق. تنتهي صلاحيته خلال '+n+' دقائق.'}],[/^Resend in (\d+)s$/,function(m,n){return 'إعادة الإرسال بعد '+n+' ث'}]);
+
+function $(s){return document.querySelector(s)}
+function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function toast(m,kind){var t=$('#toast');t.className='';t.innerHTML='';
+ if(kind){var i=document.createElement('span');i.className='ti';i.setAttribute('aria-hidden','true');i.textContent=kind==='ok'?'✓':'!';t.appendChild(i)}
+ var x=document.createElement('span');x.textContent=m;t.appendChild(x);
+ t.style.display='block';void t.offsetWidth;t.className='show'+(kind?' '+kind:'');t.setAttribute('role',kind==='err'?'alert':'status');
+ clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},Math.max(2600,m.length*70));
+ t.onclick=function(){t.style.display='none'}}
+// ---- Small UX helpers ----
+function num(n){return '<span data-count="'+n+'">'+n+'</span>'}
+function countUp(root){(root||document).querySelectorAll('[data-count]').forEach(function(el){var to=+el.dataset.count;el.removeAttribute('data-count');
+  if(!(to>0)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;var t0=performance.now(),d=Math.min(450,180+to*12);
+  (function f(now){var k=Math.min(1,(now-t0)/d);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})}
+var EYE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYEOFF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function enhance(root){if(!root)return;
+ root.querySelectorAll('input[type=password]').forEach(function(i){if(i.parentNode.classList.contains('pwbox'))return;var w=document.createElement('span');w.className='pwbox';i.parentNode.insertBefore(w,i);w.appendChild(i);
+  var b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','Show password');b.innerHTML=EYE;w.appendChild(b);
+  b.onclick=function(){var show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYEOFF:EYE;b.setAttribute('aria-label',tr(show?'Hide password':'Show password'));i.focus()}});
+ root.querySelectorAll('input').forEach(function(i){if(i._clr)return;i._clr=1;i.addEventListener('input',function(){clearErr(i)})});
+ countUp(root);
+ var h=root.querySelector('h1');document.title=h?h.textContent.trim()+' · UniPlan':'UniPlan'}
+function clearErr(i){if(i.getAttribute('aria-invalid')!=='true')return;i.removeAttribute('aria-invalid');i.removeAttribute('aria-describedby');var box=i.closest('.pwbox')||i,n=box.nextElementSibling;if(n&&n.classList.contains('ferr'))n.remove()}
+/** Shows the message under a field (and as a toast) and focuses the field. Returns undefined for "return bad(...)". */
+function bad(id,msg){var i=$('#'+id);if(i){clearErr(i);i.setAttribute('aria-invalid','true');var d=document.createElement('div');d.className='ferr';d.id=id+'-err';d.textContent=msg;var box=i.closest('.pwbox')||i;box.parentNode.insertBefore(d,box.nextSibling);i.setAttribute('aria-describedby',d.id);i.focus()}toast(msg,'err')}
+var FIELD={email:'em',password:'pw',fullName:'nm',confirmPassword:'pw2',newPassword:'pw',otp:'otp'};
+/** Puts a server error next to the right field when possible. */
+function failField(x,fallbackId){if(x.handled)return;var k=x.errors&&Object.keys(x.errors)[0];
+ var id=k&&FIELD[k]?FIELD[k]:x.code==='EMAIL_TAKEN'?'em':x.code==='INVALID_CREDENTIALS'?'pw':(x.code==='INVALID_OTP'||x.code==='OTP_ATTEMPTS_EXCEEDED')?'otp':fallbackId;
+ if(id&&$('#'+id))bad(id,x.message);else fail(x)}
+function hh(n){return (n<10?'0':'')+n+':00'}
+function kv(rows){return '<table class="kv">'+rows.map(function(r){return '<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>'}).join('')+'</table>'}
+function sp(t){return '<span>'+t+'</span>'}
+function roomTxt(sc){return sc.room?'Room '+esc(sc.room):'Room not set'}
+function gpaTxt(g){return g===null||g===undefined?'No GPA yet':Number(g).toFixed(2)}
+function stTag(t){return '<span class="tag t-'+t+'">'+({done:'Completed',reg:'Registered',open:'Available',locked:'Locked',off:'Not offered'})[t]+'</span>'}
+function tile(k,v,c){return '<div class="card tile '+(c||'')+'"><span class="k">'+k+'</span><b class="v">'+v+'</b></div>'}
+function tabs(n,list,attr){return '<div class="tabs">'+list.map(function(k){return '<button class="tb'+(n===k[0]?' on':'')+'" '+attr+'="'+k[0]+'">'+k[1]+'</button>'}).join('')+'</div>'}
+function sem8(){return [1,2,3,4,5,6,7,8].map(function(k){return [k,'Semester '+k]})}
+function reasons(list){return (list||[]).map(function(r){return '<span class="meta">'+esc(r.message)+'</span>'}).join('')}
+function warnBanner(){return '<div class="card warnc"><b>Your semester is not offered this term. Ask the administrator to update your academic record.</b></div>'}
+function issueBanner(l){return l&&l.length?'<div class="card warnc"><b>Some registrations no longer meet the rules.</b>'+l.map(function(x){return '<div class="meta">'+esc(x)+'</div>'}).join('')+'</div>':''}
+function preCodes(list){return list&&list.length?esc(list.join(', ')):'none'}
+// Prerequisite graph helpers over a list of {code, pre:[codes]}.
+function upOf(list,k,o){o=o||{};var c=list.filter(function(x){return x.code===k})[0];((c&&c.pre)||[]).forEach(function(p){if(!o[p]){o[p]=1;upOf(list,p,o)}});return o}
+function downOf(list,k,o){o=o||{};list.forEach(function(c){if((c.pre||[]).indexOf(k)>-1&&!o[c.code]){o[c.code]=1;downOf(list,c.code,o)}});return o}
+
+// ---- Shell ----
+function start(s){hideToast();user=s.user;invalidate();view=user.role==='Admin'?'admin':'dash';render()}
+function expired(){clearSession();user=null;invalidate();closeModals();view='login';render();toast('Your session has expired. Log in again.')}
+function out(){$('#pp').hidden=true;
+ var md=modal('<h1>Log out</h1><p class="sub">Are you sure you want to log out?</p><p class="acts"><button class="btn d" id="ok">Log out</button><button class="btn o" id="no">Cancel</button></p>');
+ md.querySelector('#no').onclick=function(){md.remove()};
+ md.querySelector('#ok').onclick=async function(){lock(this,true);try{await api('POST','/auth/logout')}catch(e){}
+  clearSession();closeModals();user=null;invalidate();history.replaceState(null,'',location.pathname);view='home';render();toast('You have been logged out.','ok')}}
+function hideToast(){var t=$('#toast');if(t){clearTimeout(t._h);t.style.display='none'}}
+function go(v){closeModals();hideToast();if(timer){clearInterval(timer);timer=null}view=v;render();window.scrollTo(0,0)}
+function closeModals(){document.querySelectorAll('.modal').forEach(function(m){m.remove()})}
+var NAVICON={"dash": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1.5\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1.5\"/>", "study": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>", "reg": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M12 8v8M8 12h8\"/>", "mine": "<path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2\"/>", "sched": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18\"/>", "map": "<circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"6\" cy=\"18\" r=\"2.5\"/><circle cx=\"18\" cy=\"9\" r=\"2.5\"/><path d=\"M6 8.5v7M8.3 6.9l7.4 1.5M8.4 16.9l7.6-6\"/>", "plan": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "admin": "<path d=\"m12 2 10 5-10 5L2 7z\"/><path d=\"m2 12 10 5 10-5M2 17l10 5 10-5\"/>", "students": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16 14.5a5 5 0 0 1 6 4.5\"/>", "records": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 10h6M9 14h6M9 18h3\"/>", "cfg": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1\"/>", "login": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"m10 17 5-5-5-5M15 12H3\"/>", "register": "<circle cx=\"9\" cy=\"8\" r=\"4\"/><path d=\"M2 21a7 7 0 0 1 14 0\"/><path d=\"M19 8v6M16 11h6\"/>"};
+function navIcon(k){return '<span class="ni" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(NAVICON[k]||'')+'</svg></span>'}
+function tabsHtml(t){
+ var top=user?'<div class="badge">'+esc(user.name.charAt(0).toUpperCase())+'</div><div class="who2"><b>'+esc(user.name)+'</b><span>'+esc(user.email)+'</span></div>'
+  :'<div class="badge"><img src="assets/mark-light.png" alt=""></div><div class="who2"><b>UniPlan</b><span>Smart academic planning and course registration</span></div>';
+ var foot=user?'<span class="tag">'+esc(user.role)+'</span><button class="lo" id="dlo" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span>Log out</span></button>'
+  :'<span class="meta">Plan · Register · Achieve</span>';
+ return '<nav id="mnav" aria-label="Menu"><div class="dh">'+top+'</div><div class="dl"><span class="cap">Menu</span>'+t.map(function(x){return '<a href="#" data-v="'+x[0]+'" class="'+(view===x[0]?'on':'')+'"'+(view===x[0]?' aria-current="page"':'')+'>'+navIcon(x[0])+'<span class="nt">'+x[1]+'</span></a>'}).join('')+'</div><div class="df">'+foot+'</div></nav>'}
+function seg(k,o){return '<div class="seg" data-k="'+k+'">'+o.map(function(x){return '<button data-v="'+x[0]+'" class="'+(PREF[k]===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'}
+function head(nav){var h=$('#hd');
+ h.innerHTML='<a class="brand" href="#" id="bl" aria-label="UniPlan"><img class="mk mk-l" src="assets/mark-light.png" alt="" width="38" height="38"><img class="mk mk-d" src="assets/mark-dark.png" alt="" width="38" height="38"><span class="wm">Uni<b>Plan</b></span></a>'+nav+'<div class="acct"><button class="av" id="am" aria-haspopup="true" aria-expanded="false" aria-label="Account"><span class="ci">'+(user?esc(user.name.charAt(0).toUpperCase()):'Aa')+'</span>'+(user?'<span>'+esc(user.name)+'</span>':'')+'</button><div class="pop" id="pp" hidden>'+(user?'<div class="who"><b>'+esc(user.name)+'</b><span>'+esc(user.email)+'</span><span>'+esc(user.role)+'</span></div>':'')+'<div class="lb">Language</div>'+seg('lang',[['en','English'],['ar','العربية']])+'<div class="lb">Theme</div>'+seg('theme',[['light','Light'],['dark','Dark'],['system','System']])+(user?'<button class="lo" id="lo">Log out</button>':'')+'</div></div>'+(nav?'<div class="navov" id="navov" aria-hidden="true"></div><button class="hb" id="hb" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>':'');
+ h.querySelectorAll('nav a').forEach(function(a){a.onclick=function(e){e.preventDefault();go(a.dataset.v)}});
+ $('#bl').onclick=function(e){e.preventDefault();go(user?(user.role==='Admin'?'admin':'dash'):'home')};
+ $('#am').onclick=function(){closeMenu();var p=$('#pp');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))};
+ var hb=$('#hb');if(hb)hb.onclick=function(){var n=$('#mnav');n.classList.contains('open')?closeMenu():openMenu()};
+ var ov=$('#navov');if(ov)ov.onclick=closeMenu;
+ var dlo=$('#dlo');if(dlo)dlo.onclick=function(){closeMenu();out()};
+ var nv=$('#mnav');if(nv){var sx=null;nv.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+  nv.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if((LANG==='ar'?-dx:dx)>70)closeMenu()},{passive:true})}
+ h.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){PREF[b.parentNode.dataset.k]=b.dataset.v;applyPref();render();$('#pp').hidden=false;$('#am').setAttribute('aria-expanded','true')}});
+ if(user)$('#lo').onclick=out}
+function openMenu(){var n=$('#mnav'),hb=$('#hb');if(!n)return;n.classList.add('open');document.body.classList.add('menu-open');if(hb)hb.setAttribute('aria-expanded','true');
+ var p=$('#pp');if(p){p.hidden=true;$('#am').setAttribute('aria-expanded','false')}var a=n.querySelector('a.on')||n.querySelector('a');if(a)setTimeout(function(){a.focus({preventScroll:true})},60)}
+function closeMenu(){var n=$('#mnav'),hb=$('#hb');if(n)n.classList.remove('open');document.body.classList.remove('menu-open');if(hb)hb.setAttribute('aria-expanded','false')}
+var AV=['admin','students','records','cfg'],SV=['dash','study','reg','mine','sched','map','plan'];
+function render(){
+ if(!user){head(view==='staff'?'':tabsHtml([['login','Log in'],['register','Create account']]));view==='home'?home():authForm(view);enhance($('#app'));SPLASH.done();
+  var f=$('#app .auth input');if(f&&matchMedia('(pointer:fine)').matches)f.focus();return}
+ if(user.role==='Admin'){if(AV.indexOf(view)<0)view='admin'}else if(SV.indexOf(view)<0)view='dash';
+ head(tabsHtml(user.role==='Admin'?[['admin','Courses and sections'],['students','Students'],['records','Registrations'],['cfg','Semester and rules']]:[['dash','Dashboard'],['study','Study plan'],['reg','Register'],['mine','My registrations'],['sched','Schedule'],['map','Degree map'],['plan','Profile']]));
+ ({dash:pDash,study:pStudy,reg:pReg,mine:pMine,sched:pSched,admin:pAdmin,students:pStudents,records:pRecords,cfg:pCfg,map:pMap,plan:pPlan})[view]()}
+function preview(){var S=[['d','d','d','d'],['d','d','d','o'],['o','o','l','l'],['l','l','l','l']],h='<svg viewBox="0 0 370 250" role="presentation">';
+ for(var c=0;c<3;c++)for(var r=0;r<4;r++){var q=(r+c)%4,x1=c*100+70,y1=r*58+30,y2=q*58+30;h+='<path class="lk" d="M'+x1+','+y1+' C'+(x1+15)+','+y1+' '+(x1+15)+','+y2+' '+(x1+30)+','+y2+'"/>'}
+ for(c=0;c<4;c++)for(r=0;r<4;r++){var t=S[c][r],x=c*100,y=r*58+12;h+='<rect class="n '+t+'" x="'+x+'" y="'+y+'" width="70" height="36" rx="8"/><rect class="bb '+t+'" x="'+(x+9)+'" y="'+(y+10)+'" width="38" height="5" rx="2.5"/><rect class="bb '+t+'" x="'+(x+9)+'" y="'+(y+21)+'" width="24" height="5" rx="2.5"/>'}
+ return h+'</svg>'}
+function home(){
+ $('#app').innerHTML='<section class="hero"><div><span class="pill">Smart academic planning and course registration</span><h1>Plan your degree. Register with confidence.</h1><p class="lead">UniPlan shows your study plan semester by semester, tells you which courses are available and why others are locked, and checks every registration rule before it is confirmed.</p><p class="cta"><button class="btn lg" id="h1">Create account</button><button class="btn o lg" id="h2">Log in</button></p></div><div class="hv" aria-hidden="true">'+preview()+'</div></section><div class="feat"><div><b>One semester at a time</b><span class="meta">Courses are grouped by semester, so you only see what applies to you.</span></div><div><b>Every rule checked</b><span class="meta">Prerequisites, seats, time clashes and your credit limit are verified.</span></div><div><b>Track your progress</b><span class="meta">See passed and remaining credit hours and your plan progress.</span></div></div>';
+ $('#h1').onclick=function(){go('register')};$('#h2').onclick=function(){go('login')}}
+
+// ---- Authentication ----
+function strong(p){return p.length>=8&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&/\d/.test(p)}
+function validEmail(e){return /^\S+@\S+\.\S+$/.test(e)}
+function authForm(mode){if(mode==='forgot'||mode==='otp'||mode==='reset')return resetForm(mode);
+ var reg=mode==='register',st=mode==='staff';
+ $('#app').innerHTML='<div class="authwrap'+(st?' one':'')+'">'+(st?'':'<aside class="brandp"><b>Plan your degree, not just your courses.</b><ul><li>Only the courses you can take, shown for you.</li><li>Credit limit set from your GPA.</li><li>No schedule clashes, ever.</li></ul></aside>')+'<div class="card auth"><h1>'+(st?'Staff sign in':reg?'Create your account':'Log in')+'</h1><p class="sub">'+(st?'Authorized staff only.':reg?'You need an account before you can log in.':'Log in with the account you created.')+'</p>'+(reg?'<label for="nm">Full name</label><input id="nm" autocomplete="name" maxlength="100">':'')+'<label for="em">University email</label><input id="em" type="email" autocomplete="email" maxlength="254"><label for="pw">Password</label><input id="pw" type="password" autocomplete="'+(reg?'new':'current')+'-password" maxlength="128">'+(reg?'<label for="pw2">Confirm password</label><input id="pw2" type="password" autocomplete="new-password" maxlength="128"><div class="meta">At least 8 characters, with upper-case and lower-case letters and a number.</div>':'<div class="demo" style="margin-top:8px"><button id="fp" type="button">Forgot password?</button></div>')+'<p><button class="btn" id="go" style="width:100%">'+(reg?'Create account':'Log in')+'</button></p>'+(st?'':'<div class="demo">'+(reg?'Already have an account? <button id="sw">Log in</button>':'No account yet? <button id="sw">Create account</button>')+'</div>')+'</div></div>';
+ if(!st)$('#sw').onclick=function(){go(reg?'login':'register')};
+ if(!reg)$('#fp').onclick=function(){resetState.email=$('#em').value.trim().toLowerCase();go('forgot')};
+ $('#app').onkeydown=function(e){if(e.key==='Enter'&&$('#go'))$('#go').click()};
+ $('#go').onclick=async function(){var btn=this,e=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
+  if(reg&&!$('#nm').value.trim())return bad('nm','Enter your full name.');
+  if(!validEmail(e))return bad('em','Enter a valid email address.');
+  if(reg){var nm=$('#nm').value.trim();
+   if(!strong(pw))return bad('pw','Password must be at least 8 characters and include upper-case and lower-case letters and a number.');
+   if(pw!==$('#pw2').value)return bad('pw2','Passwords do not match.');
+   lock(btn,true);
+   try{var r=await api('POST','/auth/register',{fullName:nm,email:e,password:pw,confirmPassword:$('#pw2').value},{anon:true});view='login';render();$('#em').value=e;$('#pw').focus();toast(r.message,'ok')}
+   catch(x){failField(x,'em')}finally{lock(btn,false)}
+   return}
+  if(!pw)return bad('pw','Enter your password.');
+  lock(btn,true);
+  try{var a=await api('POST','/auth/login',{email:e,password:pw,portal:st?'staff':'student'},{anon:true});
+   var s={token:a.accessToken,expiresAtUtc:a.expiresAtUtc,user:{id:a.user.id,name:a.user.fullName,email:a.user.email,role:a.user.role}};
+   saveSession(s);start(s)}
+  catch(x){failField(x,'pw')}finally{lock(btn,false)}}}
+function resetForm(mode){var em=resetState.email;
+ var body=mode==='forgot'
+  ?'<h1>Reset your password</h1><p class="sub">Enter your account email. We will send you a 6-digit code.</p><label for="em">University email</label><input id="em" type="email" autocomplete="email" value="'+esc(em)+'"><p><button class="btn" id="go" style="width:100%">Send code</button></p>'
+  :mode==='otp'
+  ?'<h1>Enter the code</h1><p class="sub">We sent a 6-digit code to your email. It expires in 5 minutes.</p><p class="meta">'+esc(em)+'</p><label for="otp">Verification code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"><p><button class="btn" id="go" style="width:100%">Verify</button></p><div class="demo"><button id="rs" type="button">Resend code</button></div>'
+  :'<h1>Choose a new password</h1><p class="sub">'+esc(em)+'</p><label for="pw">New password</label><input id="pw" type="password" autocomplete="new-password" maxlength="128"><label for="pw2">Confirm password</label><input id="pw2" type="password" autocomplete="new-password" maxlength="128"><div class="meta">At least 8 characters, with upper-case and lower-case letters and a number.</div><p><button class="btn" id="go" style="width:100%">Save password</button></p>';
+ $('#app').innerHTML='<div class="authwrap one"><div class="card auth">'+body+'<div class="demo"><button id="bk" type="button">Back to log in</button></div></div></div>';
+ $('#bk').onclick=function(){go('login')};
+ $('#app').onkeydown=function(e){if(e.key==='Enter'&&$('#go'))$('#go').click()};
+ if(mode==='otp'){var rs=$('#rs'),tick=function(){var left=Math.ceil((resetState.until-Date.now())/1000);rs.disabled=left>0;rs.textContent=tr(left>0?'Resend in '+left+'s':'Resend code');if(left<=0&&timer){clearInterval(timer);timer=null}};
+  if(timer)clearInterval(timer);timer=setInterval(tick,1000);tick();
+  rs.onclick=async function(){lock(rs,true);try{var r=await api('POST','/auth/resend-otp',{email:em},{anon:true});resetState.until=Date.now()+60000;toast(r.message,'ok');if(!timer)timer=setInterval(tick,1000)}catch(x){fail(x)}tick()}}
+ $('#go').onclick=async function(){var btn=this;
+  if(mode==='forgot'){var e=$('#em').value.trim().toLowerCase();if(!validEmail(e))return bad('em','Enter a valid email address.');
+   lock(btn,true);try{var r=await api('POST','/auth/forgot-password',{email:e},{anon:true});resetState={email:e,token:'',until:Date.now()+60000};go('otp');toast(r.message,'ok')}catch(x){failField(x,'em')}finally{lock(btn,false)}return}
+  if(mode==='otp'){var c=$('#otp').value.trim();if(!/^\d{6}$/.test(c))return bad('otp','Enter the 6-digit code.');
+   if(btn.disabled)return;lock(btn,true);try{var v=await api('POST','/auth/verify-otp',{email:em,otp:c},{anon:true});resetState.token=v.resetToken;go('reset')}catch(x){failField(x,'otp');var o=$('#otp');if(o)o.select()}finally{lock(btn,false)}return}
+  var pw=$('#pw').value;if(!strong(pw))return bad('pw','Password must be at least 8 characters and include upper-case and lower-case letters and a number.');if(pw!==$('#pw2').value)return bad('pw2','Passwords do not match.');
+  lock(btn,true);
+  try{var d=await api('POST','/auth/reset-password',{email:em,resetToken:resetState.token,newPassword:pw,confirmPassword:$('#pw2').value},{anon:true});resetState={email:em,token:'',until:0};go('login');$('#em').value=em;toast(d.message,'ok')}
+  catch(x){if(x.code==='INVALID_RESET_SESSION')go('forgot');failField(x,'pw')}finally{lock(btn,false)}}
+ var otp=$('#otp');if(otp){otp.focus();otp.oninput=function(){var v=otp.value.replace(/\D/g,'').slice(0,6);if(v!==otp.value)otp.value=v;if(v.length===6)$('#go').click()}}}
+
+// ---- Student pages ----
+function semInfo(d){var s=d.currentSemester;return {s:s,name:s?s.name:'No current semester',regOpen:!!(s&&s.isRegistrationOpen),dropOpen:!!(s&&s.isDropOpen)}}
+function pDash(){show([['dash','/students/me/dashboard']],function(d){var si=semInfo(d);
+ $('#app').innerHTML='<h1>Hello '+esc(user.name)+'</h1><p class="sub">'+sp(esc(si.name))+' · '+sp(esc(d.programName))+' · '+sp(si.regOpen?'Registration is open until '+si.s.registrationEnd:'Registration is closed')+' · '+sp(si.dropOpen?'Drop is open until '+si.s.dropEnd:'Drop period is closed')+'</p>'+(d.isSemesterInTerm?'':warnBanner())+issueBanner(d.registrationIssues)+'<div class="tiles4">'+tile('GPA',gpaTxt(d.gpa))+tile('Current semester',num(d.currentSemesterNumber))+tile('Passed credit hours',num(d.passedCreditHours)+' <small>of '+d.totalCreditHours+'</small>')+tile('Remaining hours',num(d.remainingCreditHours))+tile('Registered courses',num(d.registeredCourses))+tile('Hours you can still register',num(d.availableCreditHours)+' <small>of '+d.maxCreditHours+'</small>')+'</div><div class="card" style="margin-top:12px"><div class="row" style="padding:0;margin:0"><b>Plan progress</b><b>'+num(d.progressPercent)+'%</b></div><div class="meter" style="margin-top:8px"><i style="width:'+d.progressPercent+'%"></i></div></div><p class="cta" style="margin-top:18px"><button class="btn" data-g="reg">Course list</button><button class="btn o" data-g="study">Study plan</button><button class="btn o" data-g="sched">Schedule</button></p>';
+ document.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){go(b.dataset.g)}})})}
+function pStudy(){show([['plan','/students/me/study-plan']],function(pl){var n=selSem||pl.studentSemester||1;selSem=n;var s=pl.semesters.filter(function(x){return x.number===n})[0]||{courses:[],creditHours:0};
+ $('#app').innerHTML='<h1>Study plan</h1><p class="sub">Pick a semester to see its courses, their status and why a course is locked.</p>'+tabs(n,pl.semesters.map(function(x){return [x.number,'Semester '+x.number]}),'data-k')+'<h3 style="margin:0 0 12px">Semester '+n+' · '+s.creditHours+' credit hours</h3><div class="grid">'+(s.courses.length?s.courses.map(function(c){var t=SMAP[c.status];
+  return '<div class="card c st-'+t+'"><span class="code">'+esc(c.code)+' · '+c.creditHours+' credits</span><h3>'+esc(c.title)+'</h3><span class="meta">Prerequisites: '+preCodes(c.prerequisites)+'</span><div class="row">'+stTag(t)+'</div>'+reasons(c.reasons)+'</div>'}).join(''):'<p class="meta">Nothing to show.</p>')+'</div>';
+ document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){selSem=+b.dataset.k;pStudy()}})})}
+function secList(c,pick){var first=true;return '<div class="secs">'+c.sections.map(function(s){var left=s.seatsLeft,ok=s.isOpen&&left>0,on=pick&&ok&&first;if(on)first=false;
+  var body='<span><span><b>Section '+esc(s.name)+'</b> · '+sp(!s.isOpen?'Closed':left?left+' seats left':'Full')+'</span><span>'+esc(s.schedule)+'</span><span>'+sp(roomTxt(s))+' · '+sp(esc(s.instructor))+'</span></span>';
+  return pick?'<label class="sec'+(ok?'':' off')+'"><input type="radio" name="s'+c.id+'" value="'+s.id+'"'+(on?' checked':'')+(ok?'':' disabled')+'>'+body+'</label>':'<div class="sec">'+body+'</div>'}).join('')+'</div>'}
+function pReg(){show([['cat','/courses'],['dash','/students/me/dashboard']],function(cat,d){var si=semInfo(d),l=d.maxCreditHours,U=d.registeredCreditHours,sems=cat.map(function(c){return c.semester}).filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(a,b){return a-b});
+ if(regSem<0||(regSem&&sems.indexOf(regSem)<0))regSem=sems.indexOf(d.currentSemesterNumber)>-1?d.currentSemesterNumber:0;
+ var ch=[[0,'All offered courses']].concat(sems.map(function(k){return [k,'Semester '+k]}));
+ $('#app').innerHTML='<h1>Register for courses</h1><p class="sub">These are the courses offered this semester. Choose a section, then confirm.</p>'+(d.isSemesterInTerm?'':warnBanner())+(si.regOpen?'':'<div class="card warnc"><b>Registration is closed.</b></div>')+'<div class="card" style="margin-bottom:14px"><div class="row" style="padding:0;margin:0"><b>'+U+' <small class="meta">of '+l+'</small></b><span class="meta">Credit hours</span></div><div class="meter" style="margin-top:8px"><i style="width:'+Math.min(100,l?U/l*100:0)+'%"></i></div></div>'+tabs(regSem,ch,'data-k')+'<div class="bar"><input id="q" placeholder="Search by code or name" aria-label="Search courses"></div><div class="grid" id="g"></div>';
+ var q=$('#q');q.oninput=draw;draw();
+ document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){regSem=+b.dataset.k;pReg()}});
+ function draw(){var k=q.value.trim().toLowerCase(),list=cat.filter(function(c){return (regSem===0||c.semester===regSem)&&(c.code+' '+c.title+' '+tr(c.title)).toLowerCase().indexOf(k)>-1});
+  $('#g').innerHTML=list.length?list.map(function(c){var t=SMAP[c.status],can=t==='open'&&si.regOpen,h='<div class="card c st-'+t+'" data-card="'+esc(c.code)+'"><span class="code">'+esc(c.code)+' · '+c.creditHours+' credits</span><h3>'+esc(c.title)+'</h3><span class="meta">Prerequisites: '+preCodes(c.prerequisites)+'</span>'+(t==='locked'?reasons(c.reasons):'')+(c.registeredSectionName?'<span class="meta">Your section: '+esc(c.registeredSectionName)+'</span>':'')+secList(c,can);
+   var any=c.sections.some(function(s){return s.isOpen&&s.seatsLeft>0});
+   h+='<div class="row">'+stTag(t)+(can?'<button class="btn" data-r="'+c.id+'"'+(any?'':' disabled')+'>Register</button>':t==='reg'&&c.registrationId?'<button class="btn d" data-d="'+c.registrationId+'"'+(si.dropOpen?'':' disabled')+'>Drop</button>':'')+'</div>';
+   return h+'</div>'}).join(''):'<p class="meta">Nothing to show.</p>';
+  $('#g').querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){var x=b.closest('.card').querySelector('input[type=radio]:checked');reg(x&&x.value,b)}});
+  $('#g').querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){drop(+b.dataset.d,b)}})}})}
+async function reg(sid,btn){if(!sid)return toast('Choose a section first.');var k;
+ lock(btn,true);try{k=await api('POST','/registrations/check',{sectionId:+sid})}catch(e){return fail(e)}finally{lock(btn,false)}
+ if(!k.eligible)return toast(k.failures[0].message);
+ var sc=k.section,md=modal('<h1>Confirm registration</h1><p class="sub">All registration conditions are met.</p>'+kv([['Code',esc(k.courseCode)],['Title',sp(esc(k.courseTitle))],['Credit hours',k.creditHours],['Section',esc(sc.name)],['Lecture times',sp(esc(sc.schedule))],['Room',sp(roomTxt(sc))],['Instructor',sp(esc(sc.instructor))],['Total after registration',sp(k.creditHoursAfter+' / '+k.maxCreditHours)]])+'<p class="acts"><button class="btn" id="ok">Confirm</button><button class="btn o" id="no">Cancel</button></p>');
+ md.querySelector('#no').onclick=function(){md.remove()};
+ md.querySelector('#ok').onclick=async function(){lock(this,true);
+  try{var r=await api('POST','/registrations',{sectionId:+sid});md.remove();toast('Registered for '+r.code+'.','ok')}
+  catch(e){md.remove();fail(e)}
+  invalidate();render()}}
+async function drop(id,btn){lock(btn,true);try{var r=await api('POST','/registrations/'+id+'/drop');toast('Dropped '+r.code+'.','ok');invalidate();render()}catch(e){fail(e);lock(btn,false)}}
+function activeTable(a,btn,dropOpen){return a.length?'<table><tr><th>Code</th><th>Title</th><th>Section</th><th>Time</th><th>Instructor</th><th>Credits</th>'+(btn?'<th></th>':'')+'</tr>'+a.map(function(r){return '<tr><td><b>'+esc(r.code)+'</b></td><td>'+sp(esc(r.title))+'</td><td>'+esc(r.sectionName)+'</td><td>'+sp(esc(r.schedule))+sp(roomTxt(r))+'</td><td>'+esc(r.instructor)+'</td><td>'+r.creditHours+'</td>'+(btn?'<td><button class="btn d" data-d="'+r.registrationId+'"'+(dropOpen?'':' disabled')+'>Drop</button></td>':'')+'</tr>'}).join('')+'</table>':'<p class="meta">No registrations yet.</p>'}
+function stName(r,currentId){return r.status==='Dropped'?'Dropped':r.status==='Completed'?'Completed':r.semesterId===currentId?'Active':'Term ended'}
+function pMine(){show([['mine','/registrations'],['hist','/registrations/history'],['dash','/students/me/dashboard']],function(a,h,d){var si=semInfo(d),cur=si.s?si.s.id:0,total=a.reduce(function(x,r){return x+r.creditHours},0);
+ $('#app').innerHTML='<h1>My registrations</h1><p class="sub">Total: '+total+' credit hours</p>'+issueBanner(d.registrationIssues)+(si.dropOpen?'':'<div class="card warnc"><b>The drop period is not open.</b></div>')+'<h3>Current registrations</h3><div class="card wrap">'+activeTable(a,true,si.dropOpen)+'</div><h3 style="margin-top:22px">Registration history</h3><div class="card wrap">'+(h.length?'<table><tr><th>Code</th><th>Title</th><th>Section</th><th>Semester</th><th>Date</th><th>Status</th><th>Dropped on</th></tr>'+h.map(function(r){return '<tr><td><b>'+esc(r.code)+'</b></td><td>'+sp(esc(r.title))+'</td><td>'+esc(r.sectionName)+'</td><td>'+esc(r.semesterName)+'</td><td>'+fmtD(r.registeredAtUtc)+'</td><td>'+stName(r,cur)+'</td><td>'+fmtD(r.droppedAtUtc)+'</td></tr>'}).join('')+'</table>':'<p class="meta">No registrations yet.</p>')+'</div>';
+ document.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){drop(+b.dataset.d,b)}})})}
+function pSched(){show([['sched','/schedule']],function(w){var E=w.entries,days=DAYS.slice();
+ E.forEach(function(e){if(days.indexOf(e.day)<0)days.push(e.day)});days.sort(function(a,b){return ALLDAYS.indexOf(a)-ALLDAYS.indexOf(b)});
+ var first=Math.min.apply(null,[8].concat(E.map(function(e){return Math.floor(hr(e.start))}))),end=Math.max.apply(null,[15].concat(E.map(function(e){return Math.ceil(hr(e.end))}))),row=function(t){return t-first+2};
+ var h='<div class="h" style="grid-area:1/1"></div>'+days.map(function(d,i){return '<div class="h" style="grid-area:1/'+(i+2)+'">'+d+'</div>'}).join('');
+ for(var t=first;t<end;t++){h+='<div class="h" style="grid-area:'+row(t)+'/1">'+hh(t)+'</div>';days.forEach(function(d,i){h+='<div style="grid-area:'+row(t)+'/'+(i+2)+'"></div>'})}
+ E.forEach(function(e){h+='<div class="blk" style="--h:'+(e.courseId*47%360)+';grid-column:'+(days.indexOf(e.day)+2)+';grid-row:'+row(Math.floor(hr(e.start)))+'/'+row(Math.ceil(hr(e.end)))+'"><b>'+esc(e.title)+'</b><span>'+esc(e.code)+' · '+sp('Section '+esc(e.sectionName))+'</span><span>'+esc(e.start)+'–'+esc(e.end)+'</span><span>'+roomTxt(e)+'</span></div>'});
+ $('#app').innerHTML='<h1>Weekly schedule</h1><p class="sub">'+(E.length?'Each block covers its lecture time.':'Register for a course and it will appear here.')+'</p><div class="wrap"><div class="sch"'+(days.length>5?' style="grid-template-columns:70px repeat('+days.length+',minmax(120px,1fr))"':'')+'>'+h+'</div></div>'})}
+function courseTable(list){return list.length?'<table><tr><th>Code</th><th>Title</th><th>Semester</th><th>Credits</th></tr>'+list.map(function(c){return '<tr><td><b>'+esc(c.code)+'</b></td><td>'+sp(esc(c.title))+'</td><td>'+(c.semester||'—')+'</td><td>'+c.creditHours+'</td></tr>'}).join('')+'</table>':'<p class="meta">Nothing to show.</p>'}
+function pPlan(){show([['prof','/students/me']],function(p){
+ $('#app').innerHTML='<h1>Profile</h1><p class="sub">Your academic record is managed by the administration.</p><div class="card wrap">'+kv([['Full name',esc(p.fullName)],['University email',esc(p.email)],['Student number',esc(p.studentNumber)],['Program',sp(esc(p.programName))],['Study plan',sp(esc(p.programName))+' · '+sp(p.totalCreditHours+' credit hours')],['Current semester',p.currentSemesterNumber],['GPA',gpaTxt(p.gpa)],['Maximum credit hours',p.maxCreditHours],['Passed credit hours',p.passedCreditHours],['Remaining hours',p.remainingCreditHours],['Plan progress',p.progressPercent+'%']])+'</div><h3 style="margin-top:22px">Current registrations</h3><div class="card wrap">'+activeTable(p.currentRegistrations)+'</div><h3 style="margin-top:22px">Passed courses</h3><div class="card wrap">'+courseTable(p.passedCourses)+'</div><h3 style="margin-top:22px">Courses not yet passed</h3><div class="card wrap">'+courseTable(p.outstandingCourses)+'</div>'})}
+var PC=[];
+function pMap(){show([['plan','/students/me/study-plan'],['dash','/students/me/dashboard']],function(pl,d){var ph=d.passedCreditHours,T=d.totalCreditHours;
+ PC=[];pl.semesters.forEach(function(s){s.courses.forEach(function(c){PC.push({code:c.code,title:c.title,pre:c.prerequisites,sem:s.number,credits:c.creditHours,t:SMAP[c.status]})})});
+ $('#app').innerHTML='<h1>Degree map</h1><p class="sub">'+ph+' of '+T+' credit hours passed. Hover or focus a course to trace what it needs and what it unlocks.</p><div class="meter" style="margin-bottom:14px"><i style="width:'+Math.min(100,T?ph/T*100:0)+'%"></i></div><div class="lg">'+[['done','Passed'],['reg','Registered'],['open','Available now'],['locked','Locked'],['off','Not offered']].map(function(x){return '<span><i class="sw s-'+x[0]+'"></i>'+x[1]+'</span>'}).join('')+'</div><div class="wrap"><div class="map" id="mp"><svg id="ln"></svg>'+pl.semesters.map(function(s){return '<div class="mc"><div class="yr">Semester '+s.number+'</div>'+PC.filter(function(c){return c.sem===s.number}).map(function(c){var m=c.code.indexOf('EL')===0&&c.title.match(/^(.*?) \(([^)]+)\)/);return '<div class="nd s-'+c.t+'" tabindex="0" data-c="'+esc(c.code)+'" title="'+(c.pre.length?'Needs '+esc(c.pre.join(', ')):'No prerequisites')+'"><b>'+esc(m?m[2]:c.code)+'</b>'+esc(m?m[1]:c.title)+'<em>'+c.credits+'</em></div>'}).join('')+'</div>'}).join('')+'</div></div>';
+ var mp=$('#mp');drawMap();
+ function hl(k){var t=k?Object.assign({},upOf(PC,k),downOf(PC,k)):null;if(t)t[k]=1;
+  mp.querySelectorAll('.nd').forEach(function(n){n.classList.toggle('dim',!!t&&!t[n.dataset.c])});
+  mp.querySelectorAll('path').forEach(function(q){var on=!!t&&t[q.dataset.a]&&t[q.dataset.b];q.classList.toggle('on',!!on);q.classList.toggle('dim',!!t&&!on)})}
+ mp.onmouseover=mp.onfocusin=function(e){var n=e.target.closest('.nd');hl(n?n.dataset.c:null)};
+ mp.onmouseleave=mp.onfocusout=function(){hl(null)}})}
+function drawMap(){var mp=$('#mp'),svg=$('#ln');if(!mp||!svg)return;var R=mp.getBoundingClientRect(),h='';
+ svg.setAttribute('width',mp.offsetWidth);svg.setAttribute('height',mp.offsetHeight);
+ PC.forEach(function(c){(c.pre||[]).forEach(function(k){var a=mp.querySelector('[data-c="'+k+'"]'),b=mp.querySelector('[data-c="'+c.code+'"]');if(!a||!b)return;
+  var A=a.getBoundingClientRect(),B=b.getBoundingClientRect(),x1=(LANG==='ar'?A.left:A.right)-R.left,y1=A.top+A.height/2-R.top,x2=(LANG==='ar'?B.right:B.left)-R.left,y2=B.top+B.height/2-R.top,m=(x2-x1)/2;
+  h+='<path data-a="'+esc(k)+'" data-b="'+esc(c.code)+'" d="M'+x1+','+y1+' C'+(x1+m)+','+y1+' '+(x2-m)+','+y2+' '+x2+','+y2+'"/>'})});
+ svg.innerHTML=h}
+function modal(html){var m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.innerHTML='<div class="card">'+html+'</div>';m.onclick=function(e){if(e.target===m)m.remove()};document.body.appendChild(m);enhance(m);
+ setTimeout(function(){var f=m.querySelector('#ok,.btn:not(.o):not(:disabled),input,select,.btn');if(f&&document.body.contains(m))f.focus()},30);return m}
+
+// ---- Admin pages ----
+async function reloadAdmin(){try{C.acourses=await api('GET','/admin/courses')}catch(e){fail(e)}if(view==='admin')render()}
+function pAdmin(){show([['acourses','/admin/courses']],function(list){
+ $('#app').innerHTML='<h1>Courses and sections</h1><p class="sub">Manage courses, sections, capacity and the study plan.</p><div class="bar"><input id="q" placeholder="Search by code or name" aria-label="Search courses" value="'+esc(admQ)+'"><select id="fs" style="max-width:190px" aria-label="Semester"><option value="0">All semesters</option>'+sem8().map(function(k){return '<option value="'+k[0]+'"'+(admF===k[0]?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select><button class="btn" id="add">Add course</button></div><div class="card wrap"><table id="tb"></table></div>';
+ $('#q').oninput=$('#fs').onchange=draw;$('#add').onclick=function(){form(null,list)};draw();
+ function find(id){return list.filter(function(c){return c.id===id})[0]}
+ function secById(id){var r=null;list.forEach(function(c){c.sections.forEach(function(s){if(s.id===id)r=[c,s]})});return r}
+ function draw(){admQ=$('#q').value;admF=+$('#fs').value;var k=admQ.toLowerCase(),f=admF,h='<tr><th>Course</th><th>Semester</th><th>Section</th><th>Time</th><th>Enrolled</th><th>Seats left</th><th>Capacity</th><th></th><th></th></tr>';
+  list.filter(function(c){return (!f||c.planSemester===f)&&(c.code+c.title).toLowerCase().indexOf(k)>-1}).forEach(function(c){var secs=c.sections,n=Math.max(1,secs.length),tag=!c.inPlan?'<br><span class="tag full">Not in study plan</span>':!c.isActive?'<br><span class="tag full">Disabled</span>':c.isOffered?'':'<br><span class="tag low">Not offered this semester</span>',style=c.isActive&&c.inPlan?'':' style="opacity:.6"';
+   var first='<td rowspan="'+n+'"><b>'+esc(c.code)+'</b><br>'+sp(esc(c.title))+tag+'</td><td rowspan="'+n+'">'+(c.planSemester||'—')+'</td>',acts='<td rowspan="'+n+'"><div class="acts" style="min-width:150px"><button class="btn o" data-e="'+c.id+'">Edit</button><button class="btn '+(c.isActive?'d':'o')+'" data-x="'+c.id+'">'+(c.isActive?'Disable':'Enable')+'</button><button class="btn '+(c.inPlan?'d':'o')+'" data-p="'+c.id+'">'+(c.inPlan?'Remove from plan':'Add to plan')+'</button></div></td>';
+   if(!secs.length){h+='<tr data-row="'+esc(c.code)+'"'+style+'>'+first+'<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td></td>'+acts+'</tr>';return}
+   secs.forEach(function(sc,j){h+='<tr data-row="'+esc(c.code)+'-'+esc(sc.name)+'"'+style+'>'+(j?'':first)+'<td>'+esc(sc.name)+'</td><td>'+sp(esc(sc.schedule))+sp(roomTxt(sc))+'</td><td>'+sc.enrolled+'</td><td>'+sc.seatsLeft+'</td><td><input type="number" min="1" value="'+sc.capacity+'" data-cap="'+sc.id+'" style="width:72px" aria-label="Capacity for '+esc(c.code)+'"></td><td style="white-space:nowrap"><button class="btn o" data-st="'+sc.id+'">Students</button> <button class="btn o" data-cl="'+sc.id+'">'+(sc.isOpen?'Close':'Open')+'</button></td>'+(j?'':acts)+'</tr>'})});
+  $('#tb').innerHTML=h;var T=$('#tb');
+  T.querySelectorAll('[data-cap]').forEach(function(i){i.onchange=async function(){var r=secById(+i.dataset.cap),v=+i.value;if(!(v>=1&&v%1===0)){i.value=r[1].capacity;return toast('Capacity must be a whole number of at least 1.')}if(v<r[1].enrolled){i.value=r[1].capacity;return toast('Capacity cannot be below the '+r[1].enrolled+' enrolled students.')}
+   try{await api('PATCH','/admin/sections/'+r[1].id+'/capacity',{capacity:v});toast('Capacity updated for '+r[0].code+'.','ok')}catch(e){i.value=r[1].capacity;fail(e)}reloadAdmin()}});
+  T.querySelectorAll('[data-cl]').forEach(function(b){b.onclick=async function(){var r=secById(+b.dataset.cl);lock(b,true);try{var x=await api('PATCH','/admin/sections/'+r[1].id+'/status',{isOpen:!r[1].isOpen});toast('Section '+x.section.name+' of '+r[0].code+' is now '+(x.section.isOpen?'open':'closed')+'.','ok')}catch(e){fail(e)}reloadAdmin()}});
+  T.querySelectorAll('[data-st]').forEach(function(b){b.onclick=function(){var r=secById(+b.dataset.st);students(r[0],r[1])}});
+  T.querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){form(find(+b.dataset.e),list)}});
+  T.querySelectorAll('[data-x]').forEach(function(b){b.onclick=async function(){var c=find(+b.dataset.x);lock(b,true);try{await api('PATCH','/admin/courses/'+c.id+'/status',{isActive:!c.isActive});toast((c.isActive?'Disabled ':'Enabled ')+c.code+'.','ok')}catch(e){fail(e)}reloadAdmin()}});
+  T.querySelectorAll('[data-p]').forEach(function(b){b.onclick=async function(){var c=find(+b.dataset.p);lock(b,true);try{await api('PUT','/admin/courses/'+c.id+'/plan',{semesterNumber:c.planSemester||1,inPlan:!c.inPlan});toast((c.inPlan?'Removed from the plan: ':'Added to the plan: ')+c.code+'.','ok')}catch(e){fail(e)}reloadAdmin()}})}})}
+async function students(c,sc){var l;try{l=await api('GET','/admin/sections/'+sc.id+'/students')}catch(e){return fail(e)}
+ var m=modal('<h1>'+esc(c.code)+' · Section '+esc(sc.name)+'</h1><p class="sub">'+sc.enrolled+' of '+sc.capacity+' enrolled</p>'+(l.length?'<table>'+l.map(function(a){return '<tr><td>'+esc(a.fullName)+'</td><td class="meta">'+esc(a.email)+'</td></tr>'}).join('')+'</table>':'<p class="meta">No students registered yet.</p>')+'<p><button class="btn o" id="cl">Close</button></p>');m.querySelector('#cl').onclick=function(){m.remove()}}
+function blankSec(n){return {id:0,n:n,cap:30,enrolled:0,days:['Sun'],s:9,e:11,room:'',inst:'',open:true}}
+function toFormSec(sc){var m=sc.meetings||[],s=m.length?Math.floor(hr(m[0].start)):9,e=m.length?Math.ceil(hr(m[0].end)):11;
+ var f={id:sc.id,n:sc.name,cap:sc.capacity,enrolled:sc.enrolled,days:m.map(function(x){return x.day}).filter(function(d,i,a){return a.indexOf(d)===i}),s:s,e:e,room:sc.room||'',inst:sc.instructor||'',open:sc.isOpen};f.orig=JSON.stringify(f);return f}
+function form(c,all){var n=!c,saved=c,base=c||{code:'',title:'',creditHours:3,planSemester:1,prerequisites:[],isActive:true,inPlan:true,sections:[]},secs=n?[blankSec('A')]:base.sections.map(toFormSec);
+ function yn(id,l,v){return '<div><label for="'+id+'">'+l+'</label><select id="'+id+'"><option value="1"'+(v?' selected':'')+'>Yes</option><option value="0"'+(v?'':' selected')+'>No</option></select></div>'}
+ var m=modal('<h1>'+(n?'Add course':'Edit '+esc(base.code))+'</h1><div class="two"><div><label>Code</label><input id="f1" value="'+esc(base.code)+'"'+(n?'':' readonly')+'></div><div><label>Credits</label><input id="f2" type="number" min="1" max="6" value="'+base.creditHours+'"></div></div><label>Title</label><input id="f3" value="'+esc(base.title)+'"><div class="two"><div><label>Semester</label><input id="f4" type="number" min="1" max="8" value="'+(base.planSemester||1)+'"></div>'+yn('f6','Offered (active)',base.isActive)+yn('f7','In study plan',base.inPlan)+'</div><label>Prerequisites (codes, comma separated)</label><input id="f5" value="'+esc(base.prerequisites.join(', '))+'"><div id="secs"></div><p><button class="btn o" id="as">Add section</button></p><p class="acts"><button class="btn" id="sv">Save course</button><button class="btn o" id="cn">Cancel</button></p>');
+ m.querySelector('.card').classList.add('wide');
+ var q=function(s){return m.querySelector(s)};
+ function draw(){q('#secs').innerHTML=secs.map(function(s,j){var f=function(l,k,t,x){return '<div><label>'+l+'</label><input data-f="'+k+'" type="'+(t||'text')+'" value="'+esc(s[k])+'" '+(x||'')+'></div>'};
+   return '<div class="secbox" data-j="'+j+'"><div class="row" style="margin:0"><b>Section '+esc(s.n)+'</b><button class="btn d" data-rm="'+j+'"'+(n&&secs.length<2?' disabled':'')+'>Remove section</button></div><div class="two">'+f('Instructor','inst')+f('Room','room')+f('Capacity','cap','number','min="1"')+'<div></div>'+f('Start hour','s','number','min="8" max="17"')+f('End hour','e','number','min="9" max="18"')+'</div><label>Lecture days</label><div class="chips" style="margin:0">'+DAYS.map(function(d){var on=s.days.indexOf(d)>-1;return '<label class="chip'+(on?' on':'')+'"><input type="checkbox" data-day="'+d+'"'+(on?' checked':'')+'>'+d+'</label>'}).join('')+'</div></div>'}).join('');
+  m.querySelectorAll('[data-day]').forEach(function(i){i.onchange=function(){i.parentNode.classList.toggle('on',i.checked)}});
+  m.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){read();var j=+b.dataset.rm;if(secs[j].enrolled>0)return toast('This section has registration records. Close it instead.');secs.splice(j,1);draw()}})}
+ function read(){m.querySelectorAll('.secbox').forEach(function(box){var s=secs[+box.dataset.j];box.querySelectorAll('[data-f]').forEach(function(i){var k=i.dataset.f;s[k]=(k==='inst'||k==='room')?i.value.trim():+i.value});s.days=[].filter.call(box.querySelectorAll('[data-day]'),function(i){return i.checked}).map(function(i){return i.dataset.day})})}
+ draw();
+ q('#as').onclick=function(){read();var i=0,L;do{L=String.fromCharCode(65+i++)}while(secs.some(function(s){return s.n===L})&&i<26);if(secs.some(function(s){return s.n===L}))return toast('No more sections can be added.');secs.push(blankSec(L));draw()};
+ q('#cn').onclick=function(){m.remove()};
+ q('#sv').onclick=async function(){read();var btn=this,g=function(i){return q('#'+i).value.trim()},code=g('f1').toUpperCase(),sem=+g('f4'),cr=+g('f2'),byCode=function(k){return all.filter(function(o){return o.code===k})[0]},i,j;
+  if(!code||!g('f3')||secs.some(function(s){return !s.inst}))return toast('Code, title and instructor are required.');
+  if(n&&byCode(code))return toast('Course code already exists.');
+  if(!/^[A-Z0-9-]+$/.test(code))return toast('Use only letters, numbers and dashes in the code.');
+  if(!(sem>=1&&sem<=8&&sem%1===0))return toast('Semester must be between 1 and 8.');
+  if(!(cr>=1&&cr<=6&&cr%1===0))return toast('Credits must be between 1 and 6.');
+  var pre=g('f5')?g('f5').toUpperCase().split(/[\s,]+/).filter(Boolean).filter(function(x,k,a){return a.indexOf(x)===k}):[],plan=g('f7')==='1',graph=all.map(function(o){return {code:o.code,pre:o.prerequisites}});
+  for(i=0;i<pre.length;i++){if(pre[i]===code)return toast('A course cannot be its own prerequisite.');if(!byCode(pre[i]))return toast('Unknown prerequisite: '+pre[i]);if(!n&&upOf(graph,pre[i])[code])return toast('This would create a circular prerequisite.');if(plan&&!byCode(pre[i]).inPlan)return toast('Add the prerequisite '+pre[i]+' to the plan first.')}
+  for(j=0;j<secs.length;j++){var s=secs[j];
+   if(!s.days.length)return toast('Choose at least one lecture day.');
+   if(!(s.s%1===0&&s.e%1===0&&s.s>=8&&s.e<=18))return toast('Lecture hours must be whole hours between 08:00 and 18:00.');
+   if(s.e<=s.s)return toast('End hour must be after start hour.');
+   if(!(s.cap>=1&&s.cap%1===0))return toast('Capacity must be a whole number of at least 1.');
+   if(s.cap<s.enrolled)return toast('Capacity cannot be below the '+s.enrolled+' enrolled students.')}
+  var payload={code:code,title:g('f3'),creditHours:cr,planSemester:sem,inPlan:plan,isActive:g('f6')==='1',prerequisites:pre};
+  lock(btn,true);
+  try{
+   saved=saved?await api('PUT','/admin/courses/'+saved.id,payload):await api('POST','/admin/courses',payload);
+   n=false;
+   var keep=secs.filter(function(s){return s.id}).map(function(s){return s.id});
+   for(var o of (c?c.sections:[]))if(keep.indexOf(o.id)<0&&!o._gone){await api('DELETE','/admin/sections/'+o.id);o._gone=true}
+   for(var s2 of secs){var body={courseId:saved.id,semesterId:null,name:s2.n,capacity:s2.cap,instructor:s2.inst,room:s2.room||null,isOpen:s2.open,meetings:s2.days.map(function(d){return {day:d,start:hh(s2.s),end:hh(s2.e)}})};
+    var now=JSON.stringify({id:s2.id,n:s2.n,cap:s2.cap,enrolled:s2.enrolled,days:s2.days,s:s2.s,e:s2.e,room:s2.room,inst:s2.inst,open:s2.open});
+    if(!s2.id){var created=await api('POST','/admin/sections',body);s2.id=created.section.id;s2.orig=now}
+    else if(s2.orig!==now){await api('PUT','/admin/sections/'+s2.id,body);s2.orig=now}}
+   m.remove();toast('Saved '+code+'.','ok');reloadAdmin()}
+  catch(e){fail(e)}finally{lock(btn,false)}}}
+function pStudents(){++seq;
+ $('#app').innerHTML='<h1>Students</h1><p class="sub">Manage each student\'s academic record and view their registrations.</p><div class="bar"><input id="q" placeholder="Search by name or email" aria-label="Search students" value="'+esc(stuQ)+'"></div><div class="card wrap" id="st">'+skelRows()+'</div>';
+ var q=$('#q');q.oninput=debounce(load,300);load();
+ async function load(){stuQ=q.value;var my=++seq,r;try{r=await api('GET','/admin/students?pageSize=100&search='+encodeURIComponent(stuQ.trim()))}catch(e){if(my===seq)$('#st').innerHTML='<p class="meta">'+esc(e.message)+'</p>';return}
+  if(my!==seq||!$('#st'))return;var l=r.items;
+  $('#st').innerHTML=l.length?'<table><tr><th>Student</th><th>Current semester</th><th>GPA</th><th>Passed credit hours</th><th>Registered courses</th><th></th></tr>'+l.map(function(a){return '<tr><td><b>'+esc(a.fullName)+'</b><br><span class="meta">'+esc(a.email)+'</span></td><td>'+a.currentSemesterNumber+'</td><td>'+gpaTxt(a.gpa)+'</td><td>'+a.passedCreditHours+'</td><td>'+a.activeRegistrations+'</td><td><div class="acts"><button class="btn o" data-rec="'+a.id+'">Academic record</button><button class="btn o" data-rg="'+esc(a.email)+'">Registrations</button></div></td></tr>'}).join('')+'</table>':'<p class="meta">Nothing to show.</p>';
+  $('#st').querySelectorAll('[data-rec]').forEach(function(b){b.onclick=function(){record(+b.dataset.rec,b)}});
+  $('#st').querySelectorAll('[data-rg]').forEach(function(b){b.onclick=function(){regQ=b.dataset.rg;regT='';go('records')}})}}
+function limFrom(rules,g){if(g===null||isNaN(g))return rules.noGpaMaxCreditHours;var r=rules.rules.filter(function(x){return (x.minInclusive?g>=x.minGpa:g>x.minGpa)&&(x.maxInclusive?g<=x.maxGpa:g<x.maxGpa)})[0];return r?r.maxCreditHours:rules.noGpaMaxCreditHours}
+async function record(id,btn){var a,all,rules;lock(btn,true);
+ try{var x=await Promise.all([api('GET','/admin/students/'+id+'/record'),cached('acourses','/admin/courses'),cached('rules','/admin/credit-rules')]);a=x[0];all=x[1];rules=x[2]}catch(e){return fail(e)}finally{lock(btn,false)}
+ var d=a.passedCourseCodes.slice(),graph=all.map(function(o){return {code:o.code,pre:o.prerequisites}});
+ var m=modal('<h1>Academic record</h1><p class="sub">'+esc(a.fullName)+' · '+esc(a.email)+'</p><div class="two"><div><label for="yr">Current semester</label><select id="yr">'+[1,2,3,4,5,6,7,8].map(function(y){return '<option value="'+y+'"'+(y===a.currentSemesterNumber?' selected':'')+'>Semester '+y+'</option>'}).join('')+'</select></div><div><label for="gp">GPA (0.00 to 4.00)</label><input id="gp" type="number" min="0" max="4" step="0.01" value="'+(a.gpa==null?'':a.gpa)+'" placeholder="No GPA yet"></div></div><div class="meta" id="lm" style="margin-top:8px"></div><div class="row" style="flex-wrap:wrap"><b>Passed courses</b><button class="btn o" id="fill">Select everything before this semester</button></div><p class="meta">Ticking a course also ticks its prerequisites.</p><div id="pl"></div><p class="acts"><button class="btn" id="sp">Save record</button><button class="btn o" id="cn">Cancel</button></p>');
+ m.querySelector('.card').classList.add('wide');
+ var q=function(s){return m.querySelector(s)};
+ function lm(){var v=q('#gp').value.trim(),g=parseFloat(v);q('#lm').textContent=tr(!v?'No GPA yet. First-semester limit: '+rules.noGpaMaxCreditHours+' credit hours.':isNaN(g)||g<0||g>4?'Enter a GPA between 0 and 4.':'A GPA of '+g.toFixed(2)+' allows up to '+limFrom(rules,g)+' credit hours.')}
+ q('#gp').oninput=lm;lm();
+ function pl(){var h='';[1,2,3,4,5,6,7,8].forEach(function(y){h+='<div class="yh">Semester '+y+'</div><div class="chips">'+all.filter(function(c){return c.planSemester===y}).map(function(c){var on=d.indexOf(c.code)>-1;return '<label class="chip'+(on?' on':'')+'"><input type="checkbox" data-k="'+esc(c.code)+'"'+(on?' checked':'')+'>'+sp(esc(c.code.indexOf('EL')===0?c.title:c.code+' '+c.title))+'</label>'}).join('')+'</div>'});
+  q('#pl').innerHTML=h;q('#pl').querySelectorAll('input').forEach(function(i){i.onchange=function(){var k=i.dataset.k,o=i.checked?upOf(graph,k):downOf(graph,k);o[k]=1;if(i.checked){for(var x in o)if(d.indexOf(x)<0)d.push(x)}else d=d.filter(function(x){return !o[x]});pl()}})}
+ pl();
+ q('#fill').onclick=function(){var y=+q('#yr').value;d=all.filter(function(c){return c.inPlan&&c.planSemester<y}).map(function(c){return c.code});pl()};
+ q('#cn').onclick=function(){m.remove()};
+ q('#sp').onclick=function(){var gv=q('#gp').value.trim(),g=gv?parseFloat(gv):null;if(g!==null&&(isNaN(g)||g<0||g>4))return toast('Enter a GPA between 0 and 4.');
+  var body={currentSemesterNumber:+q('#yr').value,gpa:g===null?null:Math.round(g*100)/100,passedCourseCodes:d,confirmWarnings:false},btn=this;
+  async function save(confirm){body.confirmWarnings=confirm;lock(btn,true);
+   try{await api('PUT','/admin/students/'+a.studentId+'/record',body);closeModals();toast('Record saved.','ok');invalidate();render()}
+   catch(e){if(e.code==='RECORD_CHANGE_NEEDS_CONFIRMATION'&&e.details&&e.details.warnings){
+     var w=modal('<h1>Check before saving</h1><p class="sub">This change affects current registrations. No record will be deleted.</p>'+e.details.warnings.map(function(x){return '<p>'+esc(x)+'</p>'}).join('')+'<p class="acts"><button class="btn" id="ok">Save anyway</button><button class="btn o" id="no">Cancel</button></p>');
+     w.querySelector('#no').onclick=function(){w.remove()};w.querySelector('#ok').onclick=function(){w.remove();save(true)}}
+    else fail(e)}
+   finally{lock(btn,false)}}
+  save(false)}}
+function pRecords(){show([['asems','/admin/semesters']],function(sems){var curSem=sems.filter(function(s){return s.isCurrent})[0];
+ $('#app').innerHTML='<h1>Registrations</h1><p class="sub">Search a student\'s registrations or view the registrations of a semester.</p><div class="bar"><input id="q" placeholder="Search by name or email" aria-label="Search students" value="'+esc(regQ)+'"><select id="ft" style="max-width:210px" aria-label="Semester"><option value="">All semesters</option>'+sems.map(function(t){return '<option value="'+t.id+'"'+(String(t.id)===String(regT)?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select></div><div class="card wrap" id="rl">'+skelRows()+'</div>';
+ $('#q').oninput=debounce(load,300);$('#ft').onchange=load;load();
+ async function load(){regQ=$('#q').value;regT=$('#ft').value;var my=++seq,r;
+  try{r=await api('GET','/admin/registrations?pageSize=100&search='+encodeURIComponent(regQ.trim())+(regT?'&semesterId='+regT:''))}catch(e){if(my===seq)$('#rl').innerHTML='<p class="meta">'+esc(e.message)+'</p>';return}
+  if(my!==seq||!$('#rl'))return;var rows=r.items;
+  $('#rl').innerHTML=rows.length?'<table><tr><th>Student</th><th>Course</th><th>Section</th><th>Semester</th><th>Date</th><th>Status</th><th>Dropped on</th></tr>'+rows.map(function(x){return '<tr><td><b>'+esc(x.studentName)+'</b><br><span class="meta">'+esc(x.studentEmail)+'</span></td><td><b>'+esc(x.courseCode)+'</b><br>'+sp(esc(x.courseTitle))+'</td><td>'+esc(x.sectionName)+'</td><td>'+esc(x.semesterName)+'</td><td>'+fmtD(x.registeredAtUtc)+'</td><td>'+stName(x,curSem?curSem.id:0)+'</td><td>'+fmtD(x.droppedAtUtc)+'</td></tr>'}).join('')+'</table>':'<p class="meta">No registrations yet.</p>'}})}
+function pCfg(){show([['asems','/admin/semesters'],['rules','/admin/credit-rules'],['plans','/admin/study-plans']],function(sems,rules,plans){var cur=sems.filter(function(s){return s.isCurrent})[0]||sems[0],plan=plans[0];
+ if(!cur||!plan){$('#app').innerHTML='<div class="card warnc"><b>No current semester</b></div>';return}
+ var R=rules.rules.slice().sort(function(a,b){return a.minGpa-b.minGpa}),t=[0,1,2].map(function(i){return R[i]?R[i].maxGpa:[1.5,2,3][i]}),hs=[0,1,2,3].map(function(i){return R[i]?R[i].maxCreditHours:[12,15,18,21][i]});
+ var f=function(id,l,v,ty,x){return '<div><label for="'+id+'">'+l+'</label><input id="'+id+'" type="'+(ty||'date')+'" value="'+esc(v)+'" '+(x||'')+'></div>'};
+ $('#app').innerHTML='<h1>Semester and rules</h1><p class="sub">Set the current semester, registration and drop periods, and the credit-hour limits.</p><div class="card" style="margin-bottom:16px"><div class="two"><div><label for="tm">Current semester</label><select id="tm">'+sems.map(function(s){return '<option value="'+s.id+'"'+(s.id===cur.id?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</select></div>'+f('tt','Total credit hours required',plan.totalCreditHours,'number','min="1"')+f('hn','Limit for students without a GPA (first semester)',rules.noGpaMaxCreditHours,'number','min="1"')+f('rs','Registration starts',cur.registrationStart)+f('re','Registration ends',cur.registrationEnd)+f('ds','Drop period starts',cur.dropStart)+f('de','Drop period ends',cur.dropEnd)+'</div></div><div class="card wrap"><b>Credit-hour limit by GPA</b><table style="margin-top:8px"><tr><th></th><th>GPA</th><th>Maximum credit hours</th></tr>'+[['GPA below',0],['GPA up to',1],['GPA up to',2],['GPA above',2]].map(function(r,i){return '<tr><td>'+r[0]+'</td><td><input id="g'+i+'" type="number" step="0.01" min="0" max="4" value="'+t[r[1]]+'" style="width:90px"'+(i===3?' disabled':'')+'></td><td><input id="h'+i+'" type="number" min="1" value="'+hs[i]+'" style="width:90px"></td></tr>'}).join('')+'</table></div><p><button class="btn" id="sc">Save settings</button></p><div class="card" style="margin-top:8px" id="emcard"><div class="row" style="padding:0;margin:0;flex-wrap:wrap"><div><b>Email for password reset codes</b><div class="meta" id="emst">Checking…</div></div></div>'+
+  '<div class="two"><div><label for="emprov">Email provider</label><select id="emprov"><option value="gmail">Gmail</option><option value="outlook">Outlook / Office 365</option><option value="other">Other</option></select></div>'+
+  '<div><label for="emuser">Sender email</label><input id="emuser" type="email" autocomplete="off" placeholder="yourname@gmail.com"></div>'+
+  '<div><label for="empass">App Password</label><input id="empass" type="password" autocomplete="new-password" placeholder="••••••••••••••••"></div>'+
+  '<div><label for="emhost">SMTP server</label><input id="emhost" placeholder="smtp.gmail.com"></div>'+
+  '<div><label for="emport">Port</label><input id="emport" type="number" min="1" max="65535" value="587"></div>'+
+  '<div><label for="emsec">Security</label><select id="emsec"><option>StartTls</option><option>SslOnConnect</option><option>Auto</option><option>None</option></select></div></div>'+
+  '<p class="meta" style="margin-top:12px">Gmail: turn on 2-Step Verification, then create an App Password at <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">myaccount.google.com/apppasswords</a>. The password is stored encrypted and is never shown again.</p>'+
+  '<p class="acts"><button class="btn" id="emsave">Save email settings</button><button class="btn o" id="tem">Send test email</button></p></div>';
+ enhance($('#emcard'));
+ var PROV={gmail:['smtp.gmail.com',587,'StartTls'],outlook:['smtp.office365.com',587,'StartTls']};
+ function emShow(st){var el=$('#emst');if(!el)return;el.textContent=tr(st.configured?'Codes are sent from '+(st.fromAddress||st.username):'Not set up yet. Fill in the form below and save.');
+  if(st.host){$('#emhost').value=st.host;$('#emport').value=st.port;$('#emsec').value=st.security;$('#emprov').value=/gmail/i.test(st.host)?'gmail':/office365|outlook/i.test(st.host)?'outlook':'other'}
+  else{$('#emprov').onchange()}
+  if(st.username)$('#emuser').value=st.username;
+  $('#empass').placeholder=st.hasPassword?tr('Saved. Leave empty to keep it.'):'••••••••••••••••'}
+ $('#emprov').onchange=function(){var v=PROV[this.value];if(v){$('#emhost').value=v[0];$('#emport').value=v[1];$('#emsec').value=v[2]}};
+ api('GET','/admin/email/settings').then(emShow).catch(function(){var el=$('#emst');if(el)el.textContent=''});
+ $('#emsave').onclick=async function(){var b=this,u=$('#emuser').value.trim(),h=$('#emhost').value.trim(),pt=+$('#emport').value;
+  if(!validEmail(u))return bad('emuser','Enter the sender email address.');
+  if(!h)return bad('emhost','Enter the mail server (for Gmail: smtp.gmail.com).');
+  if(!(pt>=1&&pt<=65535))return bad('emport','Port must be between 1 and 65535 (usually 587).');
+  lock(b,true);try{var st=await api('PUT','/admin/email/settings',{host:h,port:pt,security:$('#emsec').value,username:u,password:$('#empass').value||null,fromAddress:u,fromName:'UniPlan'});
+   $('#empass').value='';emShow(st);toast('Email settings saved.','ok')}catch(e){failField(e,'emuser')}finally{lock(b,false)}};
+ $('#tem').onclick=async function(){var b=this;lock(b,true);try{var r=await api('POST','/admin/email/test',{to:null});toast(r.message,'ok')}catch(e){fail(e)}finally{lock(b,false)}};
+ $('#g2').oninput=function(){$('#g3').value=this.value};
+ $('#tm').onchange=function(){var s=sems.filter(function(x){return x.id===+$('#tm').value})[0];$('#rs').value=s.registrationStart;$('#re').value=s.registrationEnd;$('#ds').value=s.dropStart;$('#de').value=s.dropEnd};
+ $('#sc').onclick=async function(){var btn=this,tv=[0,1,2].map(function(i){return parseFloat($('#g'+i).value)}),h=[0,1,2,3].map(function(i){return +$('#h'+i).value}),a=$('#rs').value,b=$('#re').value,x=$('#ds').value,d=$('#de').value,tt=+$('#tt').value,hn=+$('#hn').value,sel=sems.filter(function(s){return s.id===+$('#tm').value})[0];
+  if(!a||!b||!x||!d||a>b||x>d||x<a)return toast('Dates are not in a valid order.');
+  if(!(tt>=1&&tt%1===0))return toast('Total credit hours must be a positive whole number.');
+  if(!(hn>=1&&hn%1===0))return toast('Maximum hours must be positive whole numbers.');
+  if(tv.some(isNaN)||!(tv[0]>0&&tv[0]<tv[1]&&tv[1]<tv[2]&&tv[2]<4))return toast('GPA limits must increase between 0 and 4.');
+  if(h.some(function(v){return !(v>=1&&v%1===0)}))return toast('Maximum hours must be positive whole numbers.');
+  lock(btn,true);
+  try{
+   await api('PUT','/admin/semesters/'+sel.id,{name:sel.name,season:sel.season,year:sel.year,registrationStart:a,registrationEnd:b,dropStart:x,dropEnd:d});
+   if(!sel.isCurrent)await api('POST','/admin/semesters/'+sel.id+'/set-current');
+   await api('PUT','/admin/study-plans/'+plan.id,{name:plan.name,programName:plan.programName,totalCreditHours:tt});
+   await api('PUT','/admin/credit-rules',{noGpaMaxCreditHours:hn,rules:[
+    {minGpa:0,minInclusive:true,maxGpa:tv[0],maxInclusive:false,maxCreditHours:h[0]},
+    {minGpa:tv[0],minInclusive:true,maxGpa:tv[1],maxInclusive:true,maxCreditHours:h[1]},
+    {minGpa:tv[1],minInclusive:false,maxGpa:tv[2],maxInclusive:true,maxCreditHours:h[2]},
+    {minGpa:tv[2],minInclusive:false,maxGpa:4,maxInclusive:true,maxCreditHours:h[3]}]});
+   regSem=-1;invalidate();toast('Settings saved.','ok');render()}
+  catch(e){fail(e);invalidate();render()}finally{lock(btn,false)}}})}
+
+// ---- Start ----
+applyPref();
+document.addEventListener('click',function(e){if(!e.target.closest('#hd'))closeMenu()});
+document.addEventListener('keydown',function(e){var hb=$('#hb');if(e.key==='Escape'&&hb&&hb.getAttribute('aria-expanded')==='true'){closeMenu();hb.focus()}});
+window.addEventListener('resize',function(){if(innerWidth>960)closeMenu()});
+document.addEventListener('click',function(e){var p=$('#pp');if(p&&!p.hidden&&!e.target.closest('.acct')){p.hidden=true;$('#am').setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',function(e){var p=$('#pp');if(e.key==='Escape'&&p&&!p.hidden){p.hidden=true;$('#am').focus()}});
+window.addEventListener('resize',function(){drawMap()});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var ms=document.querySelectorAll('.modal');if(ms.length){ms[ms.length-1].remove();e.stopPropagation()}},true);
+(function(){var s=loadSession();
+ if(s&&s.token&&s.user&&(!s.expiresAtUtc||new Date(s.expiresAtUtc)>new Date()))return start(s);
+ clearSession();
+ view=location.hash==='#staff'?'staff':'home';render();
+ window.addEventListener('hashchange',function(){if(!user){view=location.hash==='#staff'?'staff':'home';render()}})})();
+
+</script>
+</body>
+</html>
